@@ -164,7 +164,7 @@ class ProductController extends Controller
             unset($param['category']);
         }
         $param['sort'] = 'created_at';
-        $param['sortType'] = 1;
+        $param['sortType'] = 0;
         $objResult = $this->ProductService->filter($param);
         $data['datas']= $objResult;
         $data['canDeleteProducts'] = $this->canDeleteProducts();
