@@ -4,6 +4,8 @@ function JS_Product(baseUrl, module, controller) {
     this.controller = controller;
     NclLib.active('.link-product');
     this.urlPath = baseUrl + '/' + module + '/' + controller;
+    this.currentPage = 1;
+    this.perPage = 15;
 }
 
 JS_Product.prototype.previewProductImage = function (button) {
@@ -207,7 +209,7 @@ JS_Product.prototype.store = function (oFormCreate) {
             if (arrResult['success'] == true) {
                   NclLib.alertMessageBackend('success', 'Thông báo', 'Cập nhật thành công');
                   $('#editmodal').modal('hide');
-                  myClass.loadList(oFormCreate);
+                  myClass.loadList('form#frmProduct_index', myClass.currentPage, myClass.perPage);
 
             } else {
                 NclLib.loadding();
@@ -225,6 +227,8 @@ JS_Product.prototype.store = function (oFormCreate) {
  */
 JS_Product.prototype.loadList = function (oForm, numberPage = 1, perPage = 15) {
     var myClass = this;
+    myClass.currentPage = parseInt(numberPage, 10) || 1;
+    myClass.perPage = parseInt(perPage, 10) || 15;
     var url = this.urlPath + '/loadList';
     var data = 'search=' + $("#search").val();
     data += '&category=' +$("#category").val();
