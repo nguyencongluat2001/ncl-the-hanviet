@@ -237,17 +237,21 @@ JS_Product.prototype.loadList = function (oForm, numberPage = 1, perPage = 15) {
         data: data,
         success: function (arrResult) {
             $("#table-container").html(arrResult);
-            // phan trang
-            $(oForm).find('.main_paginate .pagination a').click(function () {
-                var page = $(this).attr('page');
-                var perPage = $('#cbo_nuber_record_page').val();
-                myClass.loadList(oForm, page, perPage);
-            });
-            $(oForm).find('#cbo_nuber_record_page').change(function () {
-                var page = $(oForm).find('#_currentPage').val();
-                var perPages = $(oForm).find('#cbo_nuber_record_page').val();
-                myClass.loadList(oForm, page, perPages);
-            });
+            // Delegate events from the stable container so they work after every AJAX refresh,
+            // including refreshes triggered by saving while #frmAdd is the caller.
+            $('#table-container')
+                .off('click.productPagination', '.main_paginate .pagination a[page]')
+                .on('click.productPagination', '.main_paginate .pagination a[page]', function (event) {
+                    event.preventDefault();
+                    var page = $(this).attr('page');
+                    var perPage = $('#table-container #cbo_nuber_record_page').val() || 15;
+                    myClass.loadList('form#frmProduct_index', page, perPage);
+                })
+                .off('change.productPagination', '#cbo_nuber_record_page')
+                .on('change.productPagination', '#cbo_nuber_record_page', function () {
+                    var perPages = $(this).val();
+                    myClass.loadList('form#frmProduct_index', 1, perPages);
+                });
             $(oForm).find('#cbo_nuber_record_page').val(perPage);
             var loadding = NclLib.successLoadding();
             myClass.loadevent(oForm);
