@@ -5,6 +5,7 @@ namespace Modules\System\Dashboard\Product\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\System\Dashboard\Product\Models\ProductModel;
 use Modules\System\Dashboard\Product\Models\ProductDetailModel;
@@ -110,6 +111,72 @@ class ProductDetailController extends Controller
         }
 
         return response()->json(array_values($unique));
+    }
+
+    public function syncFromProductTable(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'uuid', 'exists:product,id'],
+            'entries' => ['required', 'array', 'max:500'],
+            'entries.*.name_chu_han' => ['required', 'string', 'max:255'],
+            'entries.*.name_han_viet' => ['required', 'string', 'max:255'],
+        ]);
+
+        $productId = $validated['product_id'];
+        $existing = ProductDetailModel::where('product_id', $productId)
+            ->get(['id', 'name_chu_han', 'name_han_viet']);
+        $normalize = static fn ($value) => mb_strtolower(preg_replace('/\s+/u', '', trim((string) $value)), 'UTF-8');
+        $knownHanzi = [];
+        foreach ($existing as $detail) {
+            $key = $normalize($detail->name_chu_han);
+            if ($key === '') continue;
+            if (!isset($knownHanzi[$key]) || (!$knownHanzi[$key]['has_han_viet'] && trim((string) $detail->name_han_viet) !== '')) {
+                $knownHanzi[$key] = [
+                    'id' => $detail->id,
+                    'has_han_viet' => trim((string) $detail->name_han_viet) !== '',
+                ];
+            }
+        }
+
+        $nextOrder = (int) ProductDetailModel::where('product_id', $productId)->max('sort_order');
+        $created = 0;
+        $updated = 0;
+        DB::transaction(function () use ($validated, $productId, $normalize, &$knownHanzi, &$nextOrder, &$created, &$updated) {
+            foreach ($validated['entries'] as $entry) {
+                $hanzi = trim($entry['name_chu_han']);
+                $hanViet = trim($entry['name_han_viet']);
+                if ($hanzi === '' || $hanViet === '') continue;
+
+                $key = $normalize($hanzi);
+                if (isset($knownHanzi[$key])) {
+                    if ($knownHanzi[$key]['has_han_viet']) continue;
+                    ProductDetailModel::where('product_id', $productId)
+                        ->where('id', $knownHanzi[$key]['id'])
+                        ->update(['name_han_viet' => $hanViet]);
+                    $knownHanzi[$key]['has_han_viet'] = true;
+                    $updated++;
+                    continue;
+                }
+                ProductDetailModel::create([
+                    'id' => (string) Str::uuid(),
+                    'product_id' => $productId,
+                    'sort_order' => ++$nextOrder,
+                    'name_chu_han' => $hanzi,
+                    'name_han_viet' => $hanViet,
+                    'name_quan_hoa' => null,
+                    'created_at' => now(),
+                ]);
+                $knownHanzi[$key] = ['id' => null, 'has_han_viet' => true];
+                $created++;
+            }
+        });
+
+        return response()->json([
+            'success' => true,
+            'created' => $created,
+            'updated' => $updated,
+            'skipped' => count($validated['entries']) - $created - $updated,
+        ]);
     }
 
     public function form(Request $request)

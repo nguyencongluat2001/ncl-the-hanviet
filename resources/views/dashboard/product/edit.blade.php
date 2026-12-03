@@ -74,6 +74,7 @@
                 </div>
                     </div>
                     <div class="modal-footer product-edit-footer">
+                        <button id="btn_sync_dictionary" class="btn btn-outline-success btn-sm" type="button" onclick="syncProductDictionaryWords()">Đồng bộ từ</button>
                         <button id='btn_create' class="btn btn-primary btn-sm" type="button">Cập nhật</button>
                         <button type="button" class="btn btn-default btn-sm" data-bs-dismiss="modal" style="background: #f1f2f2;">Đóng</button>
                     </div>
@@ -212,6 +213,89 @@
         if (columns) columns['default'] = 12;
     });
 
+    window.syncProductDictionaryWords = function() {
+        var editor = CKEDITOR.instances.decision;
+        var productId = document.getElementById('id').value;
+        if (!editor || !productId) {
+            Swal.fire('Không thể đồng bộ', 'Hãy lưu bài viết trước khi đồng bộ từ.', 'warning');
+            return;
+        }
+
+        var parsed = new DOMParser().parseFromString(editor.getData(), 'text/html');
+        var targetTable = Array.prototype.find.call(parsed.querySelectorAll('table'), function(table) {
+            var headerCells = table.querySelectorAll('tr:first-child th');
+            if (headerCells.length < 12) return false;
+            for (var index = 0; index + 1 < headerCells.length; index += 2) {
+                var hanziHeading = headerCells[index].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                var hanVietHeading = headerCells[index + 1].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                if (hanziHeading === 'chữ hán' && hanVietHeading === 'hán việt') return true;
+            }
+            return false;
+        });
+        if (!targetTable) {
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có các cột Chữ Hán và Hán Việt từ mục 1 đến 6.', 'warning');
+            return;
+        }
+
+        var entries = [];
+        var seen = {};
+        var columnPairs = [];
+        for (var column = 0; column + 1 < targetTable.rows[0].cells.length; column += 2) {
+            var hanziHeading = targetTable.rows[0].cells[column];
+            var hanVietHeading = targetTable.rows[0].cells[column + 1];
+            if (!hanziHeading || !hanVietHeading) continue;
+            var hanziLabel = hanziHeading.textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+            var hanVietLabel = hanVietHeading.textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+            var sectionNumber = parseInt(hanziHeading.textContent, 10);
+            if (hanziLabel === 'chữ hán' && hanVietLabel === 'hán việt' && sectionNumber) {
+                columnPairs.push({ column: column, section: sectionNumber });
+            }
+        }
+        columnPairs.sort(function(a, b) { return a.section - b.section; });
+        Array.prototype.forEach.call(targetTable.querySelectorAll('tbody tr'), function(row) {
+            columnPairs.forEach(function(pair) {
+                var column = pair.column;
+                if (!row.cells[column] || !row.cells[column + 1]) return;
+                var hanzi = row.cells[column].textContent.trim().replace(/\s+/g, '');
+                var hanViet = row.cells[column + 1].textContent.trim().replace(/\s+/g, ' ');
+                if (!hanzi || !hanViet) return;
+                var key = hanzi;
+                if (seen[key]) return;
+                seen[key] = true;
+                entries.push({ name_chu_han: hanzi, name_han_viet: hanViet });
+            });
+        });
+
+        if (!entries.length) {
+            Swal.fire('Chưa có từ để đồng bộ', 'Hãy điền đủ chữ Hán và Hán Việt trong ít nhất một ô cùng hàng.', 'info');
+            return;
+        }
+
+        var button = document.getElementById('btn_sync_dictionary');
+        button.disabled = true;
+        fetch('{{ url('/system/product/words/sync') }}', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.getElementById('_token').value
+            },
+            body: JSON.stringify({ product_id: productId, entries: entries })
+        }).then(function(response) {
+            return response.json().then(function(data) {
+                if (!response.ok) throw new Error(data.message || 'Không đồng bộ được dữ liệu.');
+                return data;
+            });
+        }).then(function(result) {
+            Swal.fire('Đồng bộ hoàn tất', 'Đã thêm ' + result.created + ' từ mới, bổ sung Hán Việt cho ' + result.updated + ' chữ; bỏ qua ' + result.skipped + ' chữ đã có Hán Việt.', 'success');
+        }).catch(function(error) {
+            Swal.fire('Lỗi đồng bộ', error.message || 'Không kết nối được máy chủ.', 'error');
+        }).finally(function() {
+            button.disabled = false;
+        });
+    };
+
     CKEDITOR.replace('decision', {
         filebrowserBrowseUrl: 'filemanager/dialog.php?type=2&editor=ckeditor&fldr=',
         filebrowserUploadUrl: 'filemanager/dialog.php?type=2&editor=ckeditor&fldr=',
@@ -286,7 +370,7 @@
                     matches.forEach(function(item) {
                         var option = document.createElement('button');
                         option.type = 'button';
-                        option.style.cssText = 'display:block;width:100%;padding:7px 9px;border:0;border-radius:5px;background:#fff;text-align:left;cursor:pointer;color:#172033';
+                        option.style.cssText = 'display:block;width:100%;padding:9px 12px;border:0;border-radius:5px;background:#fff;text-align:left;cursor:pointer;color:#172033;font-size:28px;line-height:1.25';
                         var hanziOnly = searchField === 'name_han_viet';
                         option.textContent = hanziOnly ? (item.name_chu_han || '') : [item.name_chu_han, item.name_han_viet, item.name_quan_hoa].filter(Boolean).join(' · ');
                         option.addEventListener('mouseenter', function() { option.style.background = '#f1f5f9'; });
