@@ -68,6 +68,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
                 Route::post('/delete', [ProductController::class,'delete']);
                 Route::get('/words', [ProductDetailController::class, 'index']);
                 Route::get('/words/suggestions', [ProductDetailController::class, 'suggestions']);
+                Route::get('/words/lookup', [ProductDetailController::class, 'lookupByHanViet']);
                 Route::post('/words/sync', [ProductDetailController::class, 'syncFromProductTable']);
                 Route::post('/words/form', [ProductDetailController::class, 'form']);
                 Route::post('/words/save', [ProductDetailController::class, 'save']);

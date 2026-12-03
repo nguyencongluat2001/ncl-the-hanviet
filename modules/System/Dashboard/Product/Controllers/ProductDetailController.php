@@ -113,6 +113,33 @@ class ProductDetailController extends Controller
         return response()->json(array_values($unique));
     }
 
+    public function lookupByHanViet(Request $request)
+    {
+        $validated = $request->validate([
+            'keyword' => ['required', 'string', 'max:255'],
+        ]);
+        $keyword = mb_strtolower(trim($validated['keyword']), 'UTF-8');
+        $unique = [];
+        $details = ProductDetailModel::query()
+            ->whereNotNull('name_chu_han')
+            ->where('name_chu_han', '!=', '')
+            ->where('name_han_viet', 'like', '%' . trim($validated['keyword']) . '%')
+            ->orderBy('sort_order')
+            ->orderBy('created_at')
+            ->get(['name_chu_han', 'name_han_viet']);
+
+        foreach ($details as $detail) {
+            if (mb_strtolower(trim((string) $detail->name_han_viet), 'UTF-8') !== $keyword) continue;
+            $hanzi = trim((string) $detail->name_chu_han);
+            $key = preg_replace('/\s+/u', '', $hanzi);
+            if ($key === '' || isset($unique[$key])) continue;
+            $unique[$key] = ['name_chu_han' => $hanzi];
+            if (count($unique) >= 10) break;
+        }
+
+        return response()->json(array_values($unique));
+    }
+
     public function syncFromProductTable(Request $request)
     {
         $validated = $request->validate([
