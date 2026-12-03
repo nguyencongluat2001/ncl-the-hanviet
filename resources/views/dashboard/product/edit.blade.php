@@ -221,6 +221,128 @@
                 var editor = event.editor;
                 var body = editor.document.getBody();
                 editor.document.appendStyleText('body { margin: 0 !important; padding: 0 !important; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { min-width: 1000px !important; overflow-x: auto !important; } table { width: 1000px !important; min-width: 1000px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 83px; } }');
+
+                // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
+                var wordSuggestions = [];
+                var globalSuggestionCache = {};
+                var suggestionRequestId = 0;
+                var suggestionBox = document.createElement('div');
+                suggestionBox.className = 'hanviet-word-suggestions';
+                suggestionBox.style.cssText = 'display:none;position:fixed;z-index:20000;max-height:240px;min-width:180px;max-width:320px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:4px;font:14px Arial,sans-serif';
+                document.body.appendChild(suggestionBox);
+                function hideWordSuggestions() {
+                    suggestionBox.style.display = 'none';
+                    suggestionBox.innerHTML = '';
+                }
+                function showWordSuggestions(cell, columnIndex, searchText, searchField, globalMatches) {
+                    var query = (searchText === undefined ? cell.textContent : searchText || '').trim();
+                    var field = searchField || (columnIndex % 2 === 0 ? 'name_chu_han' : 'name_han_viet');
+                    if (!query) return hideWordSuggestions();
+                    var normalizedQuery = query.toLocaleLowerCase();
+                    var matches = globalMatches || wordSuggestions.filter(function(item) {
+                        return (item[field] || '').toLocaleLowerCase().indexOf(normalizedQuery) !== -1;
+                    });
+
+                    // Khi rê lên ô chữ Hán, tìm thêm các cặp Hán Việt ↔ chữ Hán
+                    // đang có trong bảng hiện tại, kể cả khi chúng chưa lưu thành danh sách từ.
+                    if (searchField === 'name_han_viet') {
+                        var table = cell.closest('table');
+                        if (table) {
+                            Array.prototype.forEach.call(table.rows, function(row) {
+                                if (row.parentElement.tagName.toLowerCase() !== 'tbody') return;
+                                for (var pairIndex = 0; pairIndex + 1 < row.cells.length; pairIndex += 2) {
+                                    var hanziCell = row.cells[pairIndex];
+                                    var hanVietCell = row.cells[pairIndex + 1];
+                                    if (hanVietCell.textContent.trim().toLocaleLowerCase() !== normalizedQuery) continue;
+                                    matches.push({
+                                        name_chu_han: hanziCell.textContent.trim(),
+                                        name_han_viet: hanVietCell.textContent.trim(),
+                                        name_quan_hoa: ''
+                                    });
+                                }
+                            });
+                        }
+                        matches = matches.filter(function(item) {
+                            return (item.name_han_viet || '').trim().toLocaleLowerCase() === normalizedQuery;
+                        });
+                    }
+                    var unique = {};
+                    matches = matches.filter(function(item) {
+                        var key = (item.name_chu_han || '').replace(/\s+/g, '');
+                        if (!key || unique[key]) return false;
+                        unique[key] = true;
+                        return true;
+                    }).slice(0, 10);
+                    if (!matches.length) return hideWordSuggestions();
+
+                    var frameRect = editor.window.$.frameElement.getBoundingClientRect();
+                    var cellRect = cell.getBoundingClientRect();
+                    suggestionBox.style.left = Math.max(8, frameRect.left + cellRect.left) + 'px';
+                    suggestionBox.style.top = Math.min(window.innerHeight - 250, frameRect.top + cellRect.bottom) + 'px';
+                    // Sự kiện mouseover nổi bọt từ các phần tử con trong ô;
+                    // thay danh sách cũ thay vì nối thêm một bản sao mỗi lần.
+                    suggestionBox.innerHTML = '';
+                    suggestionBox.style.display = 'block';
+                    matches.forEach(function(item) {
+                        var option = document.createElement('button');
+                        option.type = 'button';
+                        option.style.cssText = 'display:block;width:100%;padding:7px 9px;border:0;border-radius:5px;background:#fff;text-align:left;cursor:pointer;color:#172033';
+                        var hanziOnly = searchField === 'name_han_viet';
+                        option.textContent = hanziOnly ? (item.name_chu_han || '') : [item.name_chu_han, item.name_han_viet, item.name_quan_hoa].filter(Boolean).join(' · ');
+                        option.addEventListener('mouseenter', function() { option.style.background = '#f1f5f9'; });
+                        option.addEventListener('mouseleave', function() { option.style.background = '#fff'; });
+                        option.addEventListener('mousedown', function(clickEvent) {
+                            clickEvent.preventDefault();
+                            if (hanziOnly) {
+                                cell.textContent = item.name_chu_han || '';
+                                hideWordSuggestions();
+                                editor.fire('change');
+                                return;
+                            }
+                            var row = cell.parentElement;
+                            var cells = row.cells;
+                            if (cells[columnIndex % 2 === 0 ? columnIndex : columnIndex - 1]) cells[columnIndex % 2 === 0 ? columnIndex : columnIndex - 1].textContent = item.name_chu_han || '';
+                            if (cells[columnIndex % 2 === 0 ? columnIndex + 1 : columnIndex]) cells[columnIndex % 2 === 0 ? columnIndex + 1 : columnIndex].textContent = item.name_han_viet || '';
+                            hideWordSuggestions();
+                            editor.fire('change');
+                        });
+                        suggestionBox.appendChild(option);
+                    });
+                }
+                editor.document.on('keyup', function(keyEvent) {
+                    var target = keyEvent.data && keyEvent.data.$.target;
+                    var cell = target && target.closest ? target.closest('td') : null;
+                    if (!cell || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return hideWordSuggestions();
+                    showWordSuggestions(cell, cell.cellIndex);
+                });
+                editor.document.on('mouseover', function(mouseEvent) {
+                    var target = mouseEvent.data && mouseEvent.data.$.target;
+                    var cell = target && target.closest ? target.closest('td') : null;
+                    if (!cell || cell.cellIndex % 2 !== 0 || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return;
+                    var hanVietCell = cell.parentElement.cells[cell.cellIndex + 1];
+                    if (!hanVietCell) return;
+                    var keyword = hanVietCell.textContent.trim();
+                    if (!keyword) return hideWordSuggestions();
+                    var requestId = ++suggestionRequestId;
+                    var cacheKey = keyword.toLocaleLowerCase();
+                    function displayGlobalMatches(items) {
+                        if (requestId !== suggestionRequestId || !cell.isConnected) return;
+                        showWordSuggestions(cell, cell.cellIndex, keyword, 'name_han_viet', items);
+                    }
+                    if (Object.prototype.hasOwnProperty.call(globalSuggestionCache, cacheKey)) {
+                        displayGlobalMatches(globalSuggestionCache[cacheKey]);
+                    } else {
+                        fetch('{{ url('/system/product/words/suggestions') }}?keyword=' + encodeURIComponent(keyword), { credentials: 'same-origin' })
+                            .then(function(response) { return response.ok ? response.json() : []; })
+                            .then(function(items) {
+                                globalSuggestionCache[cacheKey] = Array.isArray(items) ? items : [];
+                                displayGlobalMatches(globalSuggestionCache[cacheKey]);
+                            })
+                            .catch(function() { globalSuggestionCache[cacheKey] = []; displayGlobalMatches([]); });
+                    }
+                });
+                editor.document.on('click', function() { window.setTimeout(hideWordSuggestions, 150); });
+                editor.on('destroy', function() { suggestionBox.remove(); });
                 function sizeTranslationTableForViewport() {
                     var editableBody = editor.document.getBody();
                     var tables = editableBody.find('table');

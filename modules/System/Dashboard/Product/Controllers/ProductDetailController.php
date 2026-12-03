@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Modules\System\Dashboard\Product\Models\ProductModel;
+use Modules\System\Dashboard\Product\Models\ProductDetailModel;
 use Modules\System\Dashboard\Product\Services\ProductDetailService;
 
 class ProductDetailController extends Controller
@@ -34,6 +35,81 @@ class ProductDetailController extends Controller
             'searchBy' => $filters['search_by'] ?? 'name_han_viet',
             'search' => $filters['search'] ?? '',
         ]);
+    }
+
+    public function suggestions(Request $request)
+    {
+        $validated = $request->validate([
+            'keyword' => ['required', 'string', 'max:255'],
+        ]);
+
+        $keyword = trim($validated['keyword']);
+        $unique = [];
+        $addHanzi = static function ($hanzi, $hanViet = null, $quanHoa = null) use (&$unique): void {
+            $hanzi = trim((string) $hanzi);
+            $key = preg_replace('/\s+/u', '', $hanzi);
+            if ($key === '' || isset($unique[$key])) {
+                return;
+            }
+            $unique[$key] = [
+                'name_chu_han' => $hanzi,
+                'name_han_viet' => $hanViet,
+                'name_quan_hoa' => $quanHoa,
+            ];
+        };
+
+        $details = ProductDetailModel::query()
+            ->whereNotNull('name_chu_han')
+            ->where('name_chu_han', '!=', '')
+            ->where('name_han_viet', 'like', '%' . $keyword . '%')
+            ->orderBy('sort_order')
+            ->orderBy('created_at')
+            ->get(['name_chu_han', 'name_han_viet', 'name_quan_hoa']);
+
+        // Một số chữ chỉ được lưu trong HTML của bài (product.decision),
+        // không có bản ghi riêng trong product_details. Quét các bảng ở mọi trang.
+        // Không lọc HTML bằng SQL LIKE: nội dung CKEditor có thể được lưu
+        // dưới nhiều dạng mã hóa/markup khác nhau. Đọc mọi bài rồi so ô Hán Việt.
+        $products = ProductModel::query()
+            ->whereNotNull('decision')
+            ->select('decision')
+            ->orderBy('id')
+            ->cursor();
+
+        $previousLibxmlSetting = libxml_use_internal_errors(true);
+        foreach ($products as $product) {
+            $html = (string) $product->decision;
+            if ($html === '') continue;
+
+            $document = new \DOMDocument('1.0', 'UTF-8');
+            $document->loadHTML('<?xml encoding="UTF-8">' . $html);
+            $xpath = new \DOMXPath($document);
+            foreach ($xpath->query('//tr') as $row) {
+                $cells = [];
+                foreach ($row->childNodes as $child) {
+                    if ($child instanceof \DOMElement && in_array(strtolower($child->tagName), ['td', 'th'], true)) {
+                        $cells[] = $child;
+                    }
+                }
+                for ($index = 0; $index + 1 < count($cells); $index += 2) {
+                    if (strtolower($cells[$index]->tagName) !== 'td' || strtolower($cells[$index + 1]->tagName) !== 'td') continue;
+                    $hanViet = trim(preg_replace('/\s+/u', ' ', $cells[$index + 1]->textContent));
+                    if (mb_strtolower($hanViet, 'UTF-8') !== mb_strtolower($keyword, 'UTF-8')) continue;
+                    $hanzi = trim(preg_replace('/\s+/u', '', $cells[$index]->textContent));
+                    $addHanzi($hanzi, $hanViet);
+                    if (count($unique) >= 10) break 2;
+                }
+            }
+        }
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousLibxmlSetting);
+
+        foreach ($details as $detail) {
+            $addHanzi($detail->name_chu_han, $detail->name_han_viet, $detail->name_quan_hoa);
+            if (count($unique) >= 10) break;
+        }
+
+        return response()->json(array_values($unique));
     }
 
     public function form(Request $request)
