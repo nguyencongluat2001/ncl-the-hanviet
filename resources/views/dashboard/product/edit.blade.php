@@ -288,7 +288,7 @@
                 return data;
             });
         }).then(function(result) {
-            Swal.fire('Đồng bộ hoàn tất', 'Đã thêm ' + result.created + ' từ mới, bổ sung Hán Việt cho ' + result.updated + ' chữ; bỏ qua ' + result.skipped + ' chữ đã có Hán Việt.', 'success');
+            Swal.fire('Đồng bộ hoàn tất', 'Đã thêm ' + result.created + ' chữ Hán mới; bỏ qua ' + result.skipped + ' chữ Hán đã có trong từ điển.', 'success');
         }).catch(function(error) {
             Swal.fire('Lỗi đồng bộ', error.message || 'Không kết nối được máy chủ.', 'error');
         }).finally(function() {

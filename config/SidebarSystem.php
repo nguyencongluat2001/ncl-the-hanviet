@@ -10,7 +10,7 @@ return [
     //     'href' => '/system/home/index',
     // ],
     'product' => [
-        'name' => 'Quản trị sản phẩm',
+        'name' => 'Quản trị sách',
         'icon' => 'far fa-calendar-alt',
         'a'    => 'nav-link link-product',
         'href' => '/system/product/index',

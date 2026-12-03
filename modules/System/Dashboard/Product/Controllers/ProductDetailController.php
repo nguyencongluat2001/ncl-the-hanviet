@@ -123,40 +123,28 @@ class ProductDetailController extends Controller
         ]);
 
         $productId = $validated['product_id'];
-        $existing = ProductDetailModel::where('product_id', $productId)
-            ->get(['id', 'name_chu_han', 'name_han_viet']);
+        // Từ điển dùng chung giữa các trang: chỉ cần chữ Hán đã tồn tại ở
+        // bất kỳ product nào thì lần đồng bộ sau phải bỏ qua chữ đó.
+        $existing = ProductDetailModel::whereNotNull('name_chu_han')
+            ->where('name_chu_han', '!=', '')
+            ->get(['name_chu_han']);
         $normalize = static fn ($value) => mb_strtolower(preg_replace('/\s+/u', '', trim((string) $value)), 'UTF-8');
         $knownHanzi = [];
         foreach ($existing as $detail) {
             $key = $normalize($detail->name_chu_han);
-            if ($key === '') continue;
-            if (!isset($knownHanzi[$key]) || (!$knownHanzi[$key]['has_han_viet'] && trim((string) $detail->name_han_viet) !== '')) {
-                $knownHanzi[$key] = [
-                    'id' => $detail->id,
-                    'has_han_viet' => trim((string) $detail->name_han_viet) !== '',
-                ];
-            }
+            if ($key !== '') $knownHanzi[$key] = true;
         }
 
         $nextOrder = (int) ProductDetailModel::where('product_id', $productId)->max('sort_order');
         $created = 0;
-        $updated = 0;
-        DB::transaction(function () use ($validated, $productId, $normalize, &$knownHanzi, &$nextOrder, &$created, &$updated) {
+        DB::transaction(function () use ($validated, $productId, $normalize, &$knownHanzi, &$nextOrder, &$created) {
             foreach ($validated['entries'] as $entry) {
                 $hanzi = trim($entry['name_chu_han']);
                 $hanViet = trim($entry['name_han_viet']);
                 if ($hanzi === '' || $hanViet === '') continue;
 
                 $key = $normalize($hanzi);
-                if (isset($knownHanzi[$key])) {
-                    if ($knownHanzi[$key]['has_han_viet']) continue;
-                    ProductDetailModel::where('product_id', $productId)
-                        ->where('id', $knownHanzi[$key]['id'])
-                        ->update(['name_han_viet' => $hanViet]);
-                    $knownHanzi[$key]['has_han_viet'] = true;
-                    $updated++;
-                    continue;
-                }
+                if (isset($knownHanzi[$key])) continue;
                 ProductDetailModel::create([
                     'id' => (string) Str::uuid(),
                     'product_id' => $productId,
@@ -166,7 +154,7 @@ class ProductDetailController extends Controller
                     'name_quan_hoa' => null,
                     'created_at' => now(),
                 ]);
-                $knownHanzi[$key] = ['id' => null, 'has_han_viet' => true];
+                $knownHanzi[$key] = true;
                 $created++;
             }
         });
@@ -174,8 +162,7 @@ class ProductDetailController extends Controller
         return response()->json([
             'success' => true,
             'created' => $created,
-            'updated' => $updated,
-            'skipped' => count($validated['entries']) - $created - $updated,
+            'skipped' => count($validated['entries']) - $created,
         ]);
     }
 
