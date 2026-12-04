@@ -32,6 +32,10 @@
                         </div>
                     </div>
                     <div class="col-md-9 product-info-column">
+                    <div class="product-edit-actions-top">
+                        <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Đồng bộ từ mới</button>
+                        <button id="btn_fill_hanzi" class="btn btn-primary btn-sm" type="button" style="background: #2e4aff;color: #ffffff;" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button>
+                    </div>
                     <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
@@ -74,8 +78,8 @@
                 </div>
                     </div>
                     <div class="modal-footer product-edit-footer">
-                        <button id="btn_sync_dictionary" class="btn btn-outline-success btn-sm" type="button" onclick="syncProductDictionaryWords()">Đồng bộ từ</button>
-                        <button id="btn_fill_hanzi" class="btn btn-outline-primary btn-sm" type="button" onclick="fillHanziFromDictionary()">Đồng bộ từ khóa</button>
+                        <!-- <button id="btn_sync_dictionary" class="btn btn-outline-success btn-sm" type="button" onclick="syncProductDictionaryWords()">Đồng bộ</button>
+                        <button id="btn_fill_hanzi" class="btn btn-outline-primary btn-sm" type="button" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button> -->
                         <button id='btn_create' class="btn btn-primary btn-sm" type="button">Cập nhật</button>
                         <button type="button" class="btn btn-default btn-sm" data-bs-dismiss="modal" style="background: #f1f2f2;">Đóng</button>
                     </div>
@@ -85,7 +89,9 @@
 </div>
 <style>
     .product-edit-layout { align-items: stretch; }
+    .product-edit-actions-top { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
     .product-edit-dialog { margin: 0 !important; }
+    .product-edit-dialog .cke_top { display: none !important; }
     .product-edit-dialog .cke_chrome { border: 0 !important; box-shadow: none !important; }
     .product-edit-layout > .product-image-column,
     .product-edit-layout > .product-info-column { padding-left: 0 !important; padding-right: 0 !important; }
@@ -108,10 +114,20 @@
         .product-edit-dialog { width: 100vw; max-width: none; height: 100vh; margin: 0; }
         .product-edit-dialog .modal-content { display: flex; flex-direction: column; width: 100%; height: 100vh; border-radius: 0; }
         .product-edit-dialog .card-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+        .product-image-column { display: block; }
+        .product-info-column { min-width: 0; }
         .product-edit-dialog .product-edit-layout .cke_contents { min-height: calc(100vh - 460px); }
     }
     .product-edit-layout .cke_contents { min-height: 420px; }
     @media (max-width: 767.98px) {
+        .product-edit-layout { display: flex; flex-direction: column; }
+        .product-edit-layout > .product-info-column { display: contents; }
+        .product-info-column > .row { display: contents; }
+        .product-edit-actions-top { order: 0; }
+        .product-info-column > .row > .col-md-6:first-child { order: 1; width: 100%; }
+        .product-info-column > .row > .col-md-6:nth-child(2) { order: 2; width: 100%; }
+        .product-image-column { order: 3; width: 100%; }
+        .product-info-column > .row > .col-md-12 { order: 4; width: 100%; }
         .product-image-panel { position: static; margin-bottom: 18px; }
         .product-image-zoom { height: 55vh; min-height: 220px; }
         .product-image-zoom-controls { gap: 6px; }
