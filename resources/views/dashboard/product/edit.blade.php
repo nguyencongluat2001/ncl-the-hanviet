@@ -416,6 +416,13 @@
                     suggestionBox.style.display = 'none';
                     suggestionBox.innerHTML = '';
                 }
+                var editorModal = editor.container && editor.container.$.closest('.modal');
+                if (editorModal) {
+                    editorModal.addEventListener('hidden.bs.modal', function() {
+                        suggestionState.requestId++;
+                        hideWordSuggestions();
+                    });
+                }
                 function showWordSuggestions(cell, columnIndex, searchText, searchField, globalMatches) {
                     var query = (searchText === undefined ? cell.textContent : searchText || '').trim();
                     var field = searchField || (columnIndex % 2 === 0 ? 'name_chu_han' : 'name_han_viet');
