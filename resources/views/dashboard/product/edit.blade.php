@@ -469,8 +469,10 @@
         var successMessage = 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.';
         function fallbackCopy() {
             var input = document.createElement('textarea');
+            var modal = document.querySelector('.product-edit-dialog');
             input.value = copiedText;
             input.setAttribute('readonly', '');
+            input.setAttribute('aria-hidden', 'true');
             input.style.position = 'fixed';
             input.style.top = '0';
             input.style.left = '0';
@@ -478,7 +480,8 @@
             input.style.height = '2px';
             input.style.padding = '0';
             input.style.opacity = '0.01';
-            document.body.appendChild(input);
+            // Keep the temporary selection inside the modal so its focus trap allows copying.
+            (modal || document.body).appendChild(input);
             input.focus();
             input.select();
             input.setSelectionRange(0, input.value.length);
