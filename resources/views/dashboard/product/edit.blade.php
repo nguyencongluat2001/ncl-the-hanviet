@@ -536,7 +536,7 @@
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
-                editor.document.appendStyleText('body { margin: 0 !important; padding: 0 !important; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { min-width: 667px !important; overflow-x: auto !important; } table { width: 667px !important; min-width: 667px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 55.5px; } }');
+                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { table { width: 667px !important; min-width: 667px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 55.5px; } }');
 
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
@@ -713,8 +713,11 @@
                             }
                         }
                     }
-                    editableBody.setStyle('min-width', isMobile ? '667px' : '0');
+                    editableBody.setStyle('width', '100%');
+                    editableBody.setStyle('min-width', '0');
                     editableBody.setStyle('overflow-x', 'auto');
+                    editableBody.setStyle('-webkit-overflow-scrolling', 'touch');
+                    editableBody.setStyle('touch-action', 'pan-x pan-y');
                 }
                 editor.on('dataReady', sizeTranslationTableForViewport);
                 window.addEventListener('resize', sizeTranslationTableForViewport);
