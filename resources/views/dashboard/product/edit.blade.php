@@ -544,7 +544,7 @@
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
-                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 667px !important; min-width: 667px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 55.5px; } }');
+                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 444px !important; min-width: 444px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } }');
 
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
@@ -701,8 +701,8 @@
                         translationTable.setStyle('border-collapse', 'collapse');
                         translationTable.setStyle('border', '1px solid #555');
                         translationTable.setStyle('margin', '0');
-                        translationTable.setStyle('width', isMobile ? '667px' : '100%');
-                        translationTable.setStyle('min-width', isMobile ? '667px' : '0');
+                        translationTable.setStyle('width', isMobile ? '444px' : '100%');
+                        translationTable.setStyle('min-width', isMobile ? '444px' : '0');
                         if (translationTable.$.rows.length && translationTable.$.rows[0].cells.length === 12) {
                             for (var headingIndex = 0; headingIndex < 12; headingIndex++) {
                                 var headingCell = translationTable.$.rows[0].cells[headingIndex];
@@ -715,19 +715,21 @@
                         for (var rowIndex = 0; rowIndex < translationTable.$.rows.length; rowIndex++) {
                             var cells = translationTable.$.rows[rowIndex].cells;
                             for (var cellIndex = 0; cellIndex < cells.length; cellIndex++) {
-                                cells[cellIndex].style.width = isMobile ? '55.5px' : (100 / 12) + '%';
-                                cells[cellIndex].style.minWidth = isMobile ? '55.5px' : '0';
+                                cells[cellIndex].style.width = isMobile ? '37px' : (100 / 12) + '%';
+                                cells[cellIndex].style.minWidth = isMobile ? '37px' : '0';
                                 if (cells[cellIndex].tagName.toLowerCase() === 'th') {
                                     cells[cellIndex].style.whiteSpace = isMobile ? 'nowrap' : 'normal';
-                                    cells[cellIndex].style.fontSize = '12px';
-                                    cells[cellIndex].style.lineHeight = '1.15';
-                                    cells[cellIndex].style.padding = '5px 2px';
+                                    cells[cellIndex].style.fontSize = isMobile ? '6px' : '12px';
+                                    cells[cellIndex].style.lineHeight = isMobile ? '1' : '1.15';
+                                    cells[cellIndex].style.padding = isMobile ? '2px 1px' : '5px 2px';
                                     cells[cellIndex].style.overflowWrap = 'anywhere';
                                 } else {
                                     if (cellIndex % 2 === 0) {
-                                        cells[cellIndex].style.fontSize = '30px';
+                                        cells[cellIndex].style.fontSize = isMobile ? '20px' : '30px';
                                         cells[cellIndex].style.backgroundColor = '#fff268';
                                         cells[cellIndex].style.textAlign = 'center';
+                                    } else {
+                                        if (isMobile) cells[cellIndex].style.fontSize = '9px';
                                     }
                                 }
                             }
