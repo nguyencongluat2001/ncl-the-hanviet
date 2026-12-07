@@ -743,7 +743,10 @@
                                         cells[cellIndex].style.backgroundColor = '#fff268';
                                         cells[cellIndex].style.textAlign = 'center';
                                     } else {
-                                        if (isMobile) cells[cellIndex].style.fontSize = '9px';
+                                        if (isMobile) {
+                                            cells[cellIndex].style.fontSize = '11px';
+                                            cells[cellIndex].style.fontWeight = '600';
+                                        }
                                     }
                                 }
                             }
