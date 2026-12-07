@@ -466,40 +466,40 @@
         }
 
         var copiedText = lines.join('\n');
-        var input = document.createElement('textarea');
-        input.value = copiedText;
-        input.setAttribute('readonly', '');
-        input.style.position = 'fixed';
-        input.style.top = '0';
-        input.style.left = '0';
-        input.style.width = '1px';
-        input.style.height = '1px';
-        input.style.padding = '0';
-        input.style.opacity = '0.01';
-        document.body.appendChild(input);
-        input.focus();
-        input.select();
-        input.setSelectionRange(0, input.value.length);
-        var copied = false;
-        try {
-            // Chạy đồng bộ ngay trong thao tác chạm để iOS giữ quyền clipboard.
-            copied = document.execCommand('copy');
-        } catch (error) {}
-        input.remove();
-
-        if (copied) {
-            Swal.fire('Đã sao chép', 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.', 'success');
-            return;
+        var successMessage = 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.';
+        function fallbackCopy() {
+            var input = document.createElement('textarea');
+            input.value = copiedText;
+            input.setAttribute('readonly', '');
+            input.style.position = 'fixed';
+            input.style.top = '0';
+            input.style.left = '0';
+            input.style.width = '2px';
+            input.style.height = '2px';
+            input.style.padding = '0';
+            input.style.opacity = '0.01';
+            document.body.appendChild(input);
+            input.focus();
+            input.select();
+            input.setSelectionRange(0, input.value.length);
+            var copied = false;
+            try { copied = document.execCommand('copy'); } catch (error) {}
+            input.remove();
+            return copied;
         }
+
+        // Gọi API đồng bộ ngay trong click để giữ user activation trên desktop/iOS.
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(copiedText).then(function() {
-                Swal.fire('Đã sao chép', 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.', 'success');
+                Swal.fire('Đã sao chép', successMessage, 'success');
             }).catch(function() {
-                Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
+                if (fallbackCopy()) Swal.fire('Đã sao chép', successMessage, 'success');
+                else Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
             });
             return;
         }
-        Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
+        if (fallbackCopy()) Swal.fire('Đã sao chép', successMessage, 'success');
+        else Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
     };
 
     CKEDITOR.replace('decision', {
