@@ -18,7 +18,7 @@
                             <input type="file" hidden name="upload_image" id="upload_image" onchange="readURL(this)">
                             <div class="product-image-zoom-controls">
                                 <label for="productImageZoomRange">Zoom ảnh</label>
-                                <input id="productImageZoomRange" type="range" min="50" max="300" step="5" value="100" oninput="setProductImageZoom(this.value)" aria-label="Phóng to hoặc thu nhỏ ảnh">
+                                <input id="productImageZoomRange" type="range" min="100" max="300" step="5" value="100" oninput="setProductImageZoom(this.value)" aria-label="Phóng to ảnh">
                                 <span id="productImageZoomLabel">100%</span>
                                 <button type="button" onclick="setProductImageZoom(100)">Đặt lại</button>
                             </div>
@@ -221,7 +221,7 @@
         var image = document.getElementById('show_img');
         var stage = document.getElementById('productImageViewerStage');
         var range = document.getElementById('productImageZoomRange');
-        var zoom = Math.max(50, Math.min(300, Number(value) || 100));
+        var zoom = Math.max(100, Math.min(300, Number(value) || 100));
         if (!image || !stage) return;
         range.value = zoom;
         document.getElementById('productImageZoomLabel').textContent = zoom + '%';
@@ -544,7 +544,7 @@
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
-                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 444px !important; min-width: 444px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } }');
+                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 444px !important; min-width: 444px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } table td { padding-top: 0 !important; padding-bottom: 0 !important; } table td p { margin-top: 0 !important; margin-bottom: 0 !important; } }');
 
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
@@ -693,6 +693,8 @@
                     var editableBody = editor.document.getBody();
                     var tables = editableBody.find('table');
                     var isMobile = window.matchMedia('(max-width: 767px)').matches;
+                    var originalCellHeights = sizeTranslationTableForViewport.originalCellHeights ||
+                        (sizeTranslationTableForViewport.originalCellHeights = new WeakMap());
                     editableBody.setStyle('margin', '0');
                     editableBody.setStyle('padding', '0');
                     for (var tableIndex = 0; tableIndex < tables.count(); tableIndex++) {
@@ -715,6 +717,18 @@
                         for (var rowIndex = 0; rowIndex < translationTable.$.rows.length; rowIndex++) {
                             var cells = translationTable.$.rows[rowIndex].cells;
                             for (var cellIndex = 0; cellIndex < cells.length; cellIndex++) {
+                                if (cells[cellIndex].tagName.toLowerCase() === 'td') {
+                                    if (!originalCellHeights.has(cells[cellIndex])) {
+                                        originalCellHeights.set(cells[cellIndex], {
+                                            inline: cells[cellIndex].style.height,
+                                            computed: parseFloat(window.getComputedStyle(cells[cellIndex]).height) || 54
+                                        });
+                                    }
+                                    var originalHeight = originalCellHeights.get(cells[cellIndex]);
+                                    cells[cellIndex].style.height = isMobile
+                                        ? Math.max(1, originalHeight.computed / 2) + 'px'
+                                        : originalHeight.inline;
+                                }
                                 cells[cellIndex].style.width = isMobile ? '37px' : (100 / 12) + '%';
                                 cells[cellIndex].style.minWidth = isMobile ? '37px' : '0';
                                 if (cells[cellIndex].tagName.toLowerCase() === 'th') {
