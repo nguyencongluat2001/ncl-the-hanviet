@@ -149,6 +149,14 @@
     }
     .product-edit-layout .cke_contents { min-height: 420px; }
     @media (max-width: 767.98px) {
+        .product-edit-dialog input:not([type="range"]),
+        .product-edit-dialog select,
+        .product-edit-dialog textarea,
+        .product-edit-dialog .chosen-container,
+        .product-edit-dialog .chosen-container input {
+            font-size: 16px !important;
+            -webkit-text-size-adjust: 100%;
+        }
         .product-edit-dialog {
             position: fixed;
             inset: 0 auto auto 0;
@@ -536,7 +544,7 @@
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
-                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { table { width: 667px !important; min-width: 667px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 55.5px; } }');
+                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 667px !important; min-width: 667px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 55.5px; } }');
 
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
@@ -557,7 +565,19 @@
                 }
                 var editorModal = editor.container && editor.container.$.closest('.modal');
                 if (editorModal) {
+                    var viewportMeta = document.querySelector('meta[name="viewport"]');
+                    var originalViewport = viewportMeta && viewportMeta.getAttribute('content');
+                    function lockModalViewport() {
+                        if (viewportMeta) viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+                    }
+                    function restoreModalViewport() {
+                        if (viewportMeta && originalViewport) viewportMeta.setAttribute('content', originalViewport);
+                    }
+                    editorModal.addEventListener('show.bs.modal', lockModalViewport);
+                    editorModal.addEventListener('shown.bs.modal', lockModalViewport);
+                    if (editorModal.classList.contains('show')) lockModalViewport();
                     editorModal.addEventListener('hidden.bs.modal', function() {
+                        restoreModalViewport();
                         suggestionState.requestId++;
                         hideWordSuggestions();
                     });
