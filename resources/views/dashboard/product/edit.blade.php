@@ -36,7 +36,11 @@
                         <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Syn từ mới</button>
                         <button id="btn_fill_hanzi" class="btn btn-primary btn-sm" type="button" style="background: #2e4aff;color: #ffffff;" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button>
                         <div class="hanzi-copy-actions">
-                            <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột chữ Hán để sao chép">
+                            <select id="hanzi_copy_type" class="form-control form-control-sm" aria-label="Chọn loại chữ để sao chép">
+                                <option value="hanzi">Chữ Hán</option>
+                                <option value="hanviet">Hán Việt</option>
+                            </select>
+                            <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột để sao chép">
                                 <option value="1">Cột 1</option><option value="2">Cột 2</option><option value="3">Cột 3</option>
                                 <option value="4">Cột 4</option><option value="5">Cột 5</option><option value="6">Cột 6</option>
                             </select>
@@ -97,8 +101,24 @@
 <style>
     .product-edit-layout { align-items: stretch; }
     .product-edit-actions-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
-    .hanzi-copy-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; white-space: nowrap; }
-    #hanzi_copy_column { width: auto; min-width: 86px; }
+    .hanzi-copy-actions { display: inline-flex; flex: 0 0 auto; align-items: center; align-self: center; gap: 6px; white-space: nowrap; }
+    #hanzi_copy_type,
+    #hanzi_copy_column,
+    #btn_copy_hanzi_column {
+        height: 32px !important;
+        min-height: 32px !important;
+        box-sizing: border-box;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.5;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        vertical-align: middle;
+    }
+    #hanzi_copy_type { width: 88px; min-width: 88px; padding: 4px 6px; }
+    #hanzi_copy_column { width: 72px; min-width: 72px; padding: 4px 6px; }
+    #btn_copy_hanzi_column { width: 100px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px !important; transform: none !important; }
     .product-edit-dialog { margin: 0 !important; }
     .product-edit-dialog .cke_top { display: none !important; }
     .product-edit-dialog .cke_chrome { border: 0 !important; box-shadow: none !important; }
@@ -434,39 +454,42 @@
     window.copyHanziColumn = function() {
         var editor = CKEDITOR.instances.decision;
         var section = Number(document.getElementById('hanzi_copy_column').value);
+        var copyType = document.getElementById('hanzi_copy_type').value;
+        var headingLabel = copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán';
         var table = editor && Array.prototype.find.call(editor.document.$.querySelectorAll('table'), function(candidate) {
             return candidate.rows.length && Array.prototype.some.call(candidate.rows[0].cells, function(cell) {
                 var heading = cell.textContent.trim();
-                return /^\d+\s*Chữ Hán$/i.test(heading) && parseInt(heading, 10) === section;
+                return new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && parseInt(heading, 10) === section;
             });
         });
         if (!table) {
-            Swal.fire('Không tìm thấy bảng', 'Bảng cần có cột Chữ Hán tương ứng từ 1 đến 6.', 'warning');
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có cột ' + headingLabel + ' tương ứng từ 1 đến 6.', 'warning');
             return;
         }
 
-        var hanziColumn = -1;
+        var targetColumn = -1;
         Array.prototype.some.call(table.rows[0].cells, function(cell, index) {
             var heading = cell.textContent.trim();
-            if (/^\d+\s*Chữ Hán$/i.test(heading) && parseInt(heading, 10) === section) {
-                hanziColumn = index;
+            if (new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && parseInt(heading, 10) === section) {
+                targetColumn = index;
                 return true;
             }
             return false;
         });
         var lines = [];
         Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
-            var cell = row.cells[hanziColumn];
-            var value = cell ? cell.textContent.replace(/[\s\u00a0\u200b\ufeff]/g, '') : '';
+            var cell = row.cells[targetColumn];
+            var value = cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ') : '';
+            value = copyType === 'hanzi' ? value.replace(/\s+/g, '') : value.replace(/\s+/g, ' ');
             if (value) lines.push(value);
         });
         if (!lines.length) {
-            Swal.fire('Cột đang trống', 'Không có chữ Hán trong cột ' + section + '.', 'info');
+            Swal.fire('Cột đang trống', 'Không có nội dung ' + headingLabel + ' trong cột ' + section + '.', 'info');
             return;
         }
 
         var copiedText = lines.join('\n');
-        var successMessage = 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.';
+        var successMessage = 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
         function fallbackCopy() {
             var input = document.createElement('textarea');
             var modal = document.querySelector('.product-edit-dialog');
