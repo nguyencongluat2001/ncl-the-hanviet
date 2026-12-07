@@ -536,7 +536,7 @@
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
-                editor.document.appendStyleText('body { margin: 0 !important; padding: 0 !important; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { min-width: 1000px !important; overflow-x: auto !important; } table { width: 1000px !important; min-width: 1000px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 83px; } }');
+                editor.document.appendStyleText('body { margin: 0 !important; padding: 0 !important; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { min-width: 667px !important; overflow-x: auto !important; } table { width: 667px !important; min-width: 667px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 55.5px; } }');
 
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
@@ -681,8 +681,8 @@
                         translationTable.setStyle('border-collapse', 'collapse');
                         translationTable.setStyle('border', '1px solid #555');
                         translationTable.setStyle('margin', '0');
-                        translationTable.setStyle('width', isMobile ? '1000px' : '100%');
-                        translationTable.setStyle('min-width', isMobile ? '1000px' : '0');
+                        translationTable.setStyle('width', isMobile ? '667px' : '100%');
+                        translationTable.setStyle('min-width', isMobile ? '667px' : '0');
                         if (translationTable.$.rows.length && translationTable.$.rows[0].cells.length === 12) {
                             for (var headingIndex = 0; headingIndex < 12; headingIndex++) {
                                 var headingCell = translationTable.$.rows[0].cells[headingIndex];
@@ -695,8 +695,8 @@
                         for (var rowIndex = 0; rowIndex < translationTable.$.rows.length; rowIndex++) {
                             var cells = translationTable.$.rows[rowIndex].cells;
                             for (var cellIndex = 0; cellIndex < cells.length; cellIndex++) {
-                                cells[cellIndex].style.width = isMobile ? '83px' : (100 / 12) + '%';
-                                cells[cellIndex].style.minWidth = isMobile ? '83px' : '0';
+                                cells[cellIndex].style.width = isMobile ? '55.5px' : (100 / 12) + '%';
+                                cells[cellIndex].style.minWidth = isMobile ? '55.5px' : '0';
                                 if (cells[cellIndex].tagName.toLowerCase() === 'th') {
                                     cells[cellIndex].style.whiteSpace = isMobile ? 'nowrap' : 'normal';
                                     cells[cellIndex].style.fontSize = '12px';
@@ -713,7 +713,7 @@
                             }
                         }
                     }
-                    editableBody.setStyle('min-width', isMobile ? '1000px' : '0');
+                    editableBody.setStyle('min-width', isMobile ? '667px' : '0');
                     editableBody.setStyle('overflow-x', 'auto');
                 }
                 editor.on('dataReady', sizeTranslationTableForViewport);
