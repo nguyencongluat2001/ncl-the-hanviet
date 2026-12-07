@@ -33,8 +33,15 @@
                     </div>
                     <div class="col-md-9 product-info-column">
                     <div class="product-edit-actions-top">
-                        <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Đồng bộ từ mới</button>
+                        <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Syn từ mới</button>
                         <button id="btn_fill_hanzi" class="btn btn-primary btn-sm" type="button" style="background: #2e4aff;color: #ffffff;" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button>
+                        <div class="hanzi-copy-actions">
+                            <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột chữ Hán để sao chép">
+                                <option value="1">Cột 1</option><option value="2">Cột 2</option><option value="3">Cột 3</option>
+                                <option value="4">Cột 4</option><option value="5">Cột 5</option><option value="6">Cột 6</option>
+                            </select>
+                            <button id="btn_copy_hanzi_column" class="btn btn-outline-secondary btn-sm" type="button" onclick="copyHanziColumn()">Sao chép</button>
+                        </div>
                     </div>
                     <div class="row">
                     <div class="col-md-6">
@@ -89,7 +96,9 @@
 </div>
 <style>
     .product-edit-layout { align-items: stretch; }
-    .product-edit-actions-top { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .product-edit-actions-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
+    .hanzi-copy-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; white-space: nowrap; }
+    #hanzi_copy_column { width: auto; min-width: 86px; }
     .product-edit-dialog { margin: 0 !important; }
     .product-edit-dialog .cke_top { display: none !important; }
     .product-edit-dialog .cke_chrome { border: 0 !important; box-shadow: none !important; }
@@ -120,7 +129,34 @@
     }
     .product-edit-layout .cke_contents { min-height: 420px; }
     @media (max-width: 767.98px) {
+        .product-edit-dialog {
+            position: fixed;
+            inset: 0 auto auto 0;
+            width: 100vw !important;
+            max-width: 100vw !important;
+            height: 100vh;
+            height: 100dvh;
+            margin: 0 !important;
+            transform: none !important;
+        }
+        .product-edit-dialog .modal-content {
+            width: 100%;
+            max-width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            border: 0;
+            border-radius: 0;
+        }
+        .product-edit-dialog .card-body {
+            min-height: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
         .product-edit-layout { display: flex; flex-direction: column; }
+        .product-edit-layout > * { min-width: 0; max-width: 100%; }
         .product-edit-layout > .product-info-column { display: contents; }
         .product-info-column > .row { display: contents; }
         .product-edit-actions-top { order: 0; }
@@ -128,8 +164,14 @@
         .product-info-column > .row > .col-md-6:nth-child(2) { order: 2; width: 100%; }
         .product-image-column { order: 3; width: 100%; }
         .product-info-column > .row > .col-md-12 { order: 4; width: 100%; }
+        .product-edit-footer { order: 5; }
         .product-image-panel { position: static; margin-bottom: 18px; }
-        .product-image-zoom { height: 55vh; min-height: 220px; }
+        .product-image-zoom {
+            width: 66.666%;
+            height: 36.7vh;
+            min-height: 147px;
+            margin: 12px auto 18px;
+        }
         .product-image-zoom-controls { gap: 6px; }
     }
 </style>
@@ -386,6 +428,61 @@
             Swal.fire('Lỗi đồng bộ', error.message || 'Không tải được dữ liệu từ điển.', 'error');
         }).finally(function() {
             button.disabled = false;
+        });
+    };
+
+    window.copyHanziColumn = function() {
+        var editor = CKEDITOR.instances.decision;
+        var section = Number(document.getElementById('hanzi_copy_column').value);
+        var table = editor && Array.prototype.find.call(editor.document.$.querySelectorAll('table'), function(candidate) {
+            return candidate.rows.length && Array.prototype.some.call(candidate.rows[0].cells, function(cell) {
+                var heading = cell.textContent.trim();
+                return /^\d+\s*Chữ Hán$/i.test(heading) && parseInt(heading, 10) === section;
+            });
+        });
+        if (!table) {
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có cột Chữ Hán tương ứng từ 1 đến 6.', 'warning');
+            return;
+        }
+
+        var hanziColumn = -1;
+        Array.prototype.some.call(table.rows[0].cells, function(cell, index) {
+            var heading = cell.textContent.trim();
+            if (/^\d+\s*Chữ Hán$/i.test(heading) && parseInt(heading, 10) === section) {
+                hanziColumn = index;
+                return true;
+            }
+            return false;
+        });
+        var lines = [];
+        Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+            var cell = row.cells[hanziColumn];
+            var value = cell ? cell.textContent.replace(/[\s\u00a0\u200b\ufeff]/g, '') : '';
+            if (value) lines.push(value);
+        });
+        if (!lines.length) {
+            Swal.fire('Cột đang trống', 'Không có chữ Hán trong cột ' + section + '.', 'info');
+            return;
+        }
+
+        var copiedText = lines.join('\n');
+        var copyPromise = navigator.clipboard && window.isSecureContext
+            ? navigator.clipboard.writeText(copiedText)
+            : Promise.reject(new Error('Clipboard API không khả dụng'));
+        copyPromise.catch(function() {
+            var input = document.createElement('textarea');
+            input.value = copiedText;
+            input.style.position = 'fixed';
+            input.style.opacity = '0';
+            document.body.appendChild(input);
+            input.select();
+            var copied = document.execCommand('copy');
+            input.remove();
+            if (!copied) throw new Error('Không thể sao chép vào clipboard');
+        }).then(function() {
+            Swal.fire('Đã sao chép', 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.', 'success');
+        }).catch(function() {
+            Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
         });
     };
 
