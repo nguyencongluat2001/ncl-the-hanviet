@@ -545,7 +545,7 @@
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
-                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 444px !important; min-width: 444px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } table td { padding-top: 0 !important; padding-bottom: 0 !important; } table td p { margin-top: 0 !important; margin-bottom: 0 !important; } }');
+                editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 518px !important; min-width: 518px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } table td { padding-top: 0 !important; padding-bottom: 0 !important; } table td p { margin-top: 0 !important; margin-bottom: 0 !important; } }');
 
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
@@ -704,8 +704,8 @@
                         translationTable.setStyle('border-collapse', 'collapse');
                         translationTable.setStyle('border', '1px solid #555');
                         translationTable.setStyle('margin', '0');
-                        translationTable.setStyle('width', isMobile ? '444px' : '100%');
-                        translationTable.setStyle('min-width', isMobile ? '444px' : '0');
+                        translationTable.setStyle('width', isMobile ? '518px' : '100%');
+                        translationTable.setStyle('min-width', isMobile ? '518px' : '0');
                         if (translationTable.$.rows.length && translationTable.$.rows[0].cells.length === 12) {
                             for (var headingIndex = 0; headingIndex < 12; headingIndex++) {
                                 var headingCell = translationTable.$.rows[0].cells[headingIndex];
@@ -730,8 +730,9 @@
                                         ? Math.max(1, originalHeight.computed / 2) + 'px'
                                         : originalHeight.inline;
                                 }
-                                cells[cellIndex].style.width = isMobile ? '37px' : (100 / 12) + '%';
-                                cells[cellIndex].style.minWidth = isMobile ? '37px' : '0';
+                                var mobileCellWidth = cellIndex % 2 === 0 ? 37 : 49.3;
+                                cells[cellIndex].style.width = isMobile ? mobileCellWidth + 'px' : (100 / 12) + '%';
+                                cells[cellIndex].style.minWidth = isMobile ? mobileCellWidth + 'px' : '0';
                                 if (cells[cellIndex].tagName.toLowerCase() === 'th') {
                                     cells[cellIndex].style.whiteSpace = isMobile ? 'nowrap' : 'normal';
                                     cells[cellIndex].style.fontSize = isMobile ? '6px' : '12px';
