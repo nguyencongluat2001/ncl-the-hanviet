@@ -466,24 +466,40 @@
         }
 
         var copiedText = lines.join('\n');
-        var copyPromise = navigator.clipboard && window.isSecureContext
-            ? navigator.clipboard.writeText(copiedText)
-            : Promise.reject(new Error('Clipboard API không khả dụng'));
-        copyPromise.catch(function() {
-            var input = document.createElement('textarea');
-            input.value = copiedText;
-            input.style.position = 'fixed';
-            input.style.opacity = '0';
-            document.body.appendChild(input);
-            input.select();
-            var copied = document.execCommand('copy');
-            input.remove();
-            if (!copied) throw new Error('Không thể sao chép vào clipboard');
-        }).then(function() {
+        var input = document.createElement('textarea');
+        input.value = copiedText;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.top = '0';
+        input.style.left = '0';
+        input.style.width = '1px';
+        input.style.height = '1px';
+        input.style.padding = '0';
+        input.style.opacity = '0.01';
+        document.body.appendChild(input);
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, input.value.length);
+        var copied = false;
+        try {
+            // Chạy đồng bộ ngay trong thao tác chạm để iOS giữ quyền clipboard.
+            copied = document.execCommand('copy');
+        } catch (error) {}
+        input.remove();
+
+        if (copied) {
             Swal.fire('Đã sao chép', 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.', 'success');
-        }).catch(function() {
-            Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
-        });
+            return;
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(copiedText).then(function() {
+                Swal.fire('Đã sao chép', 'Đã sao chép ' + lines.length + ' dòng chữ Hán ở cột ' + section + '.', 'success');
+            }).catch(function() {
+                Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
+            });
+            return;
+        }
+        Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
     };
 
     CKEDITOR.replace('decision', {
