@@ -133,7 +133,7 @@
     .product-image-zoom-controls label { margin: 0; white-space: nowrap; }
     .product-image-zoom-controls input { flex: 1; min-width: 50px; accent-color: #4f6ee8; }
     .product-image-zoom-controls button { padding: 4px 8px; border: 1px solid #d7deea; border-radius: 6px; background: #fff; font-size: 12px; }
-    .product-image-zoom { display: block; width: 100%; height: min(62vh, 620px); min-height: 280px; padding: 8px; overflow: auto; overscroll-behavior: contain; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; -webkit-overflow-scrolling: touch; }
+    .product-image-zoom { display: block; width: 100%; height: min(62vh, 620px); min-height: 280px; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; -webkit-overflow-scrolling: touch; }
     .product-image-zoom { cursor: grab; }
     .product-image-zoom.is-dragging { cursor: grabbing; user-select: none; }
     .product-image-zoom img { display: block; width: 100%; max-width: none; height: auto; object-fit: contain; }
@@ -195,10 +195,11 @@
         .product-edit-footer { order: 5; }
         .product-image-panel { position: static; margin-bottom: 18px; }
         .product-image-zoom {
-            width: 66.666%;
-            height: 36.7vh;
-            min-height: 147px;
-            margin: 12px auto 18px;
+            width: 92%;
+            height: auto;
+            min-height: 0;
+            max-height: 72dvh;
+            margin: 8px auto 12px;
         }
         .product-image-zoom-controls { gap: 6px; }
     }
@@ -225,7 +226,7 @@
         if (!image || !stage) return;
         range.value = zoom;
         document.getElementById('productImageZoomLabel').textContent = zoom + '%';
-        image.style.width = (Math.max(1, stage.clientWidth - 18) * zoom / 100) + 'px';
+        image.style.width = (Math.max(1, stage.clientWidth - 2) * zoom / 100) + 'px';
     }
     window.addEventListener('resize', function() {
         var range = document.getElementById('productImageZoomRange');
