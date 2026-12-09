@@ -48,7 +48,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <div class="d-flex justify-content-end">{{ $details->links('pagination.phantrang') }}</div>
+                            {{ $details->links('pagination.product-details') }}
                         </div>
                     </div>
                 </section>

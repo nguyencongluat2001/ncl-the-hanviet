@@ -17,13 +17,18 @@ class ProductDetailSearchController extends Controller
 
         $searchBy = $filters['search_by'] ?? 'name_han_viet';
         $search = trim($filters['search'] ?? '');
-        $query = ProductDetailModel::with('product');
+        // The dictionary search is backed only by product_details.
+        $query = ProductDetailModel::query();
 
         if ($search !== '') {
             $query->where($searchBy, 'like', '%' . $search . '%');
         }
 
-        $details = $query->orderBy('sort_order')->orderBy('created_at')->paginate(25)->withQueryString();
+        $details = $query->orderBy('sort_order')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->paginate(25)
+            ->withQueryString();
 
         return view('dashboard.UrlSearch.words', compact('details', 'searchBy', 'search'));
     }
