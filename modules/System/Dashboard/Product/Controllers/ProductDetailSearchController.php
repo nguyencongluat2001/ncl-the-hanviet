@@ -24,7 +24,8 @@ class ProductDetailSearchController extends Controller
             $query->where($searchBy, 'like', '%' . $search . '%');
         }
 
-        $details = $query->orderBy('sort_order')
+        $details = $query->orderByDesc('occurrence_count')
+            ->orderBy('sort_order')
             ->orderBy('created_at')
             ->orderBy('id')
             ->paginate(25)

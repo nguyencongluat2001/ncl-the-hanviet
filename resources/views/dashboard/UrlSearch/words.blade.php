@@ -23,7 +23,6 @@
                                 <table class="table word-search-page-table">
                                     <thead>
                                         <tr>
-                                            <th class="word-search-order-column">Số thứ tự</th>
                                             <th>Chữ Hán</th>
                                             <th>Quan hỏa</th>
                                             <th>Hán Việt</th>
@@ -34,7 +33,6 @@
                                     <tbody>
                                         @forelse($details as $detail)
                                             <tr class="word-search-data-row">
-                                                <td class="text-center" data-label="STT">{{ $detail->sort_order }}</td>
                                                 <td class="word-search-hanzi" data-label="Chữ Hán">{{ $detail->name_chu_han }}</td>
                                                 <td data-label="Quan hỏa">{{ $detail->name_quan_hoa }}</td>
                                                 <td data-label="Hán Việt">{{ $detail->name_han_viet }}</td>
@@ -45,7 +43,7 @@
                                                 </td>
                                             </tr>
                                         @empty
-                            <tr><td colspan="6" class="text-center py-4">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Chưa có chữ nào trong product_details.' }}</td></tr>
+                            <tr><td colspan="5" class="text-center py-4">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Chưa có chữ nào trong product_details.' }}</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>
@@ -78,7 +76,6 @@
     .word-search-page-table th { padding: 12px 10px; border: 0; border-bottom: 1px solid #cbd5e1; background: #f3f6fa; color: #53627a; font-size: 12px; font-weight: 650; text-align: center !important; }
     .word-search-page-table td { padding: 12px 10px; border: 0; border-bottom: 1px solid #dbe2ea; background: #fff; color: #263449; text-align: center !important; vertical-align: middle; overflow-wrap: anywhere; }
     .word-search-page-table tr:last-child td { border-bottom: 0; }
-    .word-search-order-column { width: 100px; }
     .word-search-occurrence-column, .word-search-occurrence { width: 120px; }
     .word-search-mobile-label { display: none; }
     .word-search-actions-column { width: 100px; }
@@ -101,7 +98,7 @@
         .word-search-page-table thead tr,
         .word-search-page-table tbody .word-search-data-row {
             display: grid;
-            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 56px 42px;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) 56px 42px;
             width: 100%;
         }
         .word-search-page-table thead tr { overflow: hidden; border: 1px solid #e3e9f0; border-radius: 9px; background: #edf2f7; }
