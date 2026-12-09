@@ -50,7 +50,7 @@
                 @if ($paginator->onFirstPage())
                 <li class="page-item disabled"><span class="page-link" style="color:black"><i class="fas fa-arrow-alt-circle-left fa-2x" style="color: steelblue;"></i></span></li>
                 @else
-                   <li class="page-item"><a page="{{$paginator->currentPage() - 1}}" class="page-link" style="color:black !important" rel="prev"><i class="fas fa-arrow-alt-circle-left fa-2x" style="color: steelblue;"></i></a></li>
+                   <li class="page-item"><a href="{{ request()->fullUrlWithQuery(['offset' => $paginator->currentPage() - 1, 'limit' => request('limit', 15)]) }}" page="{{$paginator->currentPage() - 1}}" class="page-link" style="color:black !important" rel="prev"><i class="fas fa-arrow-alt-circle-left fa-2x" style="color: steelblue;"></i></a></li>
                 @endif
 
                 {{-- Pagination Elements --}}
@@ -66,7 +66,7 @@
                 @if ($page == $paginator->currentPage())
                 <li class="page-item active"><span class="page-link" style="color:black !important;background-color:#6edf64">{{ $page }}</span></li>
                 @else
-                <li class="page-item"><a page="{{ $page }}" class="page-link" style="color:black !important">{{ $page }}</a></li>
+                <li class="page-item"><a href="{{ request()->fullUrlWithQuery(['offset' => $page, 'limit' => request('limit', 15)]) }}" page="{{ $page }}" class="page-link" style="color:black !important">{{ $page }}</a></li>
                 @endif
                 @endforeach
                 @endif
@@ -74,7 +74,7 @@
 
                 {{-- Next Page Link --}}
                 @if ($paginator->hasMorePages())
-                <li class="page-item"><a page="{{$paginator->currentPage() + 1}}" class="page-link" style="color:black !important" rel="next"><i class="fas fa-arrow-alt-circle-right fa-2x" style="color: steelblue;"></i></a></li>
+                <li class="page-item"><a href="{{ request()->fullUrlWithQuery(['offset' => $paginator->currentPage() + 1, 'limit' => request('limit', 15)]) }}" page="{{$paginator->currentPage() + 1}}" class="page-link" style="color:black !important" rel="next"><i class="fas fa-arrow-alt-circle-right fa-2x" style="color: steelblue;"></i></a></li>
                 @else
                 <li class="page-item disabled"><span class="page-link" style="color:black"><i class="fas fa-arrow-alt-circle-right fa-2x" style="color: steelblue;"></i></span></li>
                 @endif

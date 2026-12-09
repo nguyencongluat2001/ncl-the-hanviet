@@ -31,7 +31,10 @@ JS_UrlSearch.prototype.loadIndex = function () {
             myClass.loadList(oForm, $('#table-container #_currentPage').val() || 1, $(this).val());
         });
 
-    myClass.loadList(oForm);
+    var queryParams = new URLSearchParams(window.location.search);
+    var initialPage = queryParams.get('offset') || 1;
+    var initialPerPage = queryParams.get('limit') || 15;
+    myClass.loadList(oForm, initialPage, initialPerPage);
 
     $(oForm).find('#btn_add').click(function () {
         myClass.add(oForm);
