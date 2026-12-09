@@ -150,38 +150,48 @@ class ProductDetailController extends Controller
         ]);
 
         $productId = $validated['product_id'];
-        // Từ điển dùng chung giữa các trang: chỉ cần chữ Hán đã tồn tại ở
-        // bất kỳ product nào thì lần đồng bộ sau phải bỏ qua chữ đó.
+        // Một chữ Hán chỉ có một bản ghi đại diện trong từ điển dùng chung.
         $existing = ProductDetailModel::whereNotNull('name_chu_han')
             ->where('name_chu_han', '!=', '')
-            ->get(['name_chu_han']);
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get(['id', 'name_chu_han']);
         $normalize = static fn ($value) => mb_strtolower(preg_replace('/\s+/u', '', trim((string) $value)), 'UTF-8');
-        $knownHanzi = [];
+        $dictionaryEntryByHanzi = [];
         foreach ($existing as $detail) {
             $key = $normalize($detail->name_chu_han);
-            if ($key !== '') $knownHanzi[$key] = true;
+            if ($key !== '' && !isset($dictionaryEntryByHanzi[$key])) {
+                $dictionaryEntryByHanzi[$key] = $detail->id;
+            }
         }
 
         $nextOrder = (int) ProductDetailModel::where('product_id', $productId)->max('sort_order');
         $created = 0;
-        DB::transaction(function () use ($validated, $productId, $normalize, &$knownHanzi, &$nextOrder, &$created) {
+        $incremented = 0;
+        DB::transaction(function () use ($validated, $productId, $normalize, &$dictionaryEntryByHanzi, &$nextOrder, &$created, &$incremented) {
             foreach ($validated['entries'] as $entry) {
                 $hanzi = trim($entry['name_chu_han']);
                 $hanViet = trim($entry['name_han_viet']);
                 if ($hanzi === '' || $hanViet === '') continue;
 
                 $key = $normalize($hanzi);
-                if (isset($knownHanzi[$key])) continue;
-                ProductDetailModel::create([
+                if (isset($dictionaryEntryByHanzi[$key])) {
+                    ProductDetailModel::whereKey($dictionaryEntryByHanzi[$key])->increment('occurrence_count');
+                    $incremented++;
+                    continue;
+                }
+
+                $detail = ProductDetailModel::create([
                     'id' => (string) Str::uuid(),
                     'product_id' => $productId,
                     'sort_order' => ++$nextOrder,
+                    'occurrence_count' => 1,
                     'name_chu_han' => $hanzi,
                     'name_han_viet' => $hanViet,
                     'name_quan_hoa' => null,
                     'created_at' => now(),
                 ]);
-                $knownHanzi[$key] = true;
+                $dictionaryEntryByHanzi[$key] = $detail->id;
                 $created++;
             }
         });
@@ -189,7 +199,8 @@ class ProductDetailController extends Controller
         return response()->json([
             'success' => true,
             'created' => $created,
-            'skipped' => count($validated['entries']) - $created,
+            'incremented' => $incremented,
+            'skipped' => 0,
         ]);
     }
 

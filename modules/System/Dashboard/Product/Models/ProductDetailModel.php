@@ -11,7 +11,7 @@ class ProductDetailModel extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'id', 'product_id', 'code', 'sort_order', 'name_chu_han', 'name_han_viet',
+        'id', 'product_id', 'code', 'sort_order', 'occurrence_count', 'name_chu_han', 'name_han_viet',
         'name_quan_hoa', 'decision', 'image', 'created_at',
     ];
 

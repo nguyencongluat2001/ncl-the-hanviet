@@ -326,7 +326,6 @@
         }
 
         var entries = [];
-        var seen = {};
         var columnPairs = [];
         for (var column = 0; column + 1 < targetTable.rows[0].cells.length; column += 2) {
             var hanziHeading = targetTable.rows[0].cells[column];
@@ -347,9 +346,6 @@
                 var hanzi = row.cells[column].textContent.trim().replace(/\s+/g, '');
                 var hanViet = row.cells[column + 1].textContent.trim().replace(/\s+/g, ' ');
                 if (!hanzi || !hanViet) return;
-                var key = hanzi;
-                if (seen[key]) return;
-                seen[key] = true;
                 entries.push({ name_chu_han: hanzi, name_han_viet: hanViet });
             });
         });
@@ -376,7 +372,7 @@
                 return data;
             });
         }).then(function(result) {
-            Swal.fire('Đồng bộ hoàn tất', 'Đã thêm ' + result.created + ' chữ Hán mới; bỏ qua ' + result.skipped + ' chữ Hán đã có trong từ điển.', 'success');
+            Swal.fire('Đồng bộ hoàn tất', 'Đã thêm ' + result.created + ' chữ Hán mới và cộng lượt xuất hiện cho ' + result.incremented + ' chữ đã có.', 'success');
         }).catch(function(error) {
             Swal.fire('Lỗi đồng bộ', error.message || 'Không kết nối được máy chủ.', 'error');
         }).finally(function() {

@@ -30,6 +30,7 @@
                             <th class="text-center"><span class="word-desktop-heading">Hán Việt</span><span class="word-mobile-heading">Hán Việt</span></th>
                             <th class="text-center"><span class="word-desktop-heading">Chữ Hán</span><span class="word-mobile-heading">Chữ Hán</span></th>
                             <th class="text-center"><span class="word-desktop-heading">Quan hỏa</span><span class="word-mobile-heading">Quan hỏa</span></th>
+                            <th class="text-center word-occurrence-column"><span class="word-desktop-heading">Lượt xuất hiện</span><span class="word-mobile-heading">Lượt</span></th>
                             <th class="text-center word-actions-column"><span class="word-desktop-heading">Thao tác</span><span class="word-mobile-heading">#</span></th>
                         </tr>
                     </thead>
@@ -40,13 +41,14 @@
                                 <td class="text-center word-hanzi-cell word-copyable" data-label="Chữ Hán" style="font-size:35px; line-height:1.25;">{{ $detail->name_chu_han }}</td>
                                 <td class="text-center word-language-cell word-copyable" data-label="Quan hỏa">{{ $detail->name_quan_hoa }}</td>
                                 <td class="text-center word-language-cell word-copyable" data-label="Hán Việt">{{ $detail->name_han_viet }}</td>
+                                <td class="text-center word-occurrence-cell" data-label="Lượt xuất hiện">{{ number_format($detail->occurrence_count) }}</td>
                                 <td class="text-center word-actions-cell" data-label="Thao tác">
                                     <button type="button" class="word-icon-action" onclick="JS_Product.wordForm('{{ $product->id }}', '{{ $detail->id }}')" title="Sửa" aria-label="Sửa"><i class="far fa-edit"></i></button>
                                     <button type="button" class="word-icon-action" onclick="JS_Product.deleteWord('{{ $product->id }}', '{{ $detail->id }}')" title="Xóa" aria-label="Xóa"><i class="far fa-trash-alt"></i></button>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="text-center word-empty-cell">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Sản phẩm này chưa có chữ.' }}</td></tr>
+                            <tr><td colspan="6" class="text-center word-empty-cell">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Sản phẩm này chưa có chữ.' }}</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -87,6 +89,7 @@
     .word-order-column, .word-order-cell { width: 90px; }
     .word-order-column, .word-actions-column { white-space: nowrap; }
     .word-actions-column, .word-actions-cell { width: 84px; }
+    .word-occurrence-column, .word-occurrence-cell { width: 100px; }
     .word-hanzi-cell { font-size: 35px; line-height: 1.25; }
     .word-language-cell { font-size: 14px; }
     .word-copyable { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; cursor: text; }
@@ -114,7 +117,7 @@
         .word-list-table thead { display: block; width: 100%; margin-bottom: 7px; }
         .word-list-table thead tr {
             display: grid;
-            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 42px;
+            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 42px 42px;
             width: 100%;
             overflow: hidden;
             border: 1px solid #cbd6e3;
@@ -143,7 +146,7 @@
         .word-list-table tbody { display: block; width: 100%; max-height: none; padding-bottom: 0; scroll-padding-bottom: 0; overflow: visible; }
         .word-list-table tbody .word-data-row {
             display: grid;
-            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 42px;
+            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 42px 42px;
             width: 100%;
             margin-bottom: 9px;
             border: 1px solid #cbd6e3;

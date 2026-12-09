@@ -27,6 +27,7 @@
                                             <th>Chữ Hán</th>
                                             <th>Quan hỏa</th>
                                             <th>Hán Việt</th>
+                                            <th class="word-search-occurrence-column"><span class="word-search-desktop-label">Lượt xuất hiện</span><span class="word-search-mobile-label">Lượt</span></th>
                                             <th class="word-search-actions-column">Thao Tác</th>
                                         </tr>
                                     </thead>
@@ -37,13 +38,14 @@
                                                 <td class="word-search-hanzi" data-label="Chữ Hán">{{ $detail->name_chu_han }}</td>
                                                 <td data-label="Quan hỏa">{{ $detail->name_quan_hoa }}</td>
                                                 <td data-label="Hán Việt">{{ $detail->name_han_viet }}</td>
+                                                <td class="word-search-occurrence" data-label="Lượt xuất hiện">{{ number_format($detail->occurrence_count) }}</td>
                                                 <td class="word-search-actions" data-label="Thao Tác">
                                                     <button type="button" class="btn btn-warning btn-sm" onclick="JS_Product.wordForm('{{ $detail->product_id }}', '{{ $detail->id }}')" title="Sửa"><i class="far fa-edit"></i></button>
                                                     <button type="button" class="btn btn-danger btn-sm" onclick="JS_Product.deleteWord('{{ $detail->product_id }}', '{{ $detail->id }}')" title="Xóa"><i class="fas fa-trash-alt"></i></button>
                                                 </td>
                                             </tr>
                                         @empty
-                                            <tr><td colspan="5" class="text-center py-4">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Chưa có chữ nào trong product_details.' }}</td></tr>
+                            <tr><td colspan="6" class="text-center py-4">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Chưa có chữ nào trong product_details.' }}</td></tr>
                                         @endforelse
                                     </tbody>
                                 </table>
@@ -77,6 +79,8 @@
     .word-search-page-table td { padding: 12px 10px; border: 0; border-bottom: 1px solid #dbe2ea; background: #fff; color: #263449; text-align: center !important; vertical-align: middle; overflow-wrap: anywhere; }
     .word-search-page-table tr:last-child td { border-bottom: 0; }
     .word-search-order-column { width: 100px; }
+    .word-search-occurrence-column, .word-search-occurrence { width: 120px; }
+    .word-search-mobile-label { display: none; }
     .word-search-actions-column { width: 100px; }
     .word-search-page-table td.word-search-hanzi { font-size: 35px !important; line-height: 1.2; -webkit-user-select: text; user-select: text; }
     .word-search-actions { white-space: nowrap; }
@@ -87,6 +91,8 @@
     .word-search-page-table tbody tr { display: table; width: 100%; table-layout: fixed; }
 
     @media (max-width: 575.98px) {
+        .word-search-desktop-label { display: none; }
+        .word-search-mobile-label { display: inline; }
         .word-search-page-filter { grid-template-columns: 104px minmax(0, 1fr) 36px; gap: 5px; margin: 8px 0 12px; }
         .word-search-page-filter .form-control { height: 35px; padding: 6px 7px; font-size: 11px; }
         .word-search-page-button { width: 36px; height: 35px; font-size: 12px; }
@@ -95,7 +101,7 @@
         .word-search-page-table thead tr,
         .word-search-page-table tbody .word-search-data-row {
             display: grid;
-            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 42px;
+            grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 56px 42px;
             width: 100%;
         }
         .word-search-page-table thead tr { overflow: hidden; border: 1px solid #e3e9f0; border-radius: 9px; background: #edf2f7; }
