@@ -1,6 +1,6 @@
 @extends('dashboard.layouts.index')
 @section('body')
-    <script type="text/javascript" src="{{ URL::asset('dist\js\backend\pages\JS_UrlSearch.js') }}"></script>
+    <script type="text/javascript" src="{{ URL::asset('dist/js/backend/pages/JS_UrlSearch.js') }}?v={{ filemtime(public_path('dist/js/backend/pages/JS_UrlSearch.js')) }}"></script>
     {{-- <link  href="../assets/css/argon-dashboard.css?v=2.0.4" rel="stylesheet" /> --}}
     <div class="container-fluid">
         <div class="row">

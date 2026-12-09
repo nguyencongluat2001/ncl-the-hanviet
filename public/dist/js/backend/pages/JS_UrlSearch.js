@@ -16,6 +16,21 @@ JS_UrlSearch.prototype.loadIndex = function () {
     // $('.chzn-select').chosen({ height: '100%', width: '100%' });
     var oForm = 'form#frmUrlSearch_index';
     var oFormCreate = 'form#frmAdd';
+
+    // Pagination markup is replaced on every AJAX response, so delegate from
+    // the document instead of binding handlers to transient links.
+    $(document)
+        .off('click.urlSearchPagination', '#table-container .main_paginate .pagination a[page]')
+        .on('click.urlSearchPagination', '#table-container .main_paginate .pagination a[page]', function (event) {
+            event.preventDefault();
+            var perPage = $('#table-container #cbo_nuber_record_page').val() || 15;
+            myClass.loadList(oForm, $(this).attr('page'), perPage);
+        })
+        .off('change.urlSearchPagination', '#table-container #cbo_nuber_record_page')
+        .on('change.urlSearchPagination', '#table-container #cbo_nuber_record_page', function () {
+            myClass.loadList(oForm, $('#table-container #_currentPage').val() || 1, $(this).val());
+        });
+
     myClass.loadList(oForm);
 
     $(oForm).find('#btn_add').click(function () {
@@ -183,22 +198,6 @@ JS_UrlSearch.prototype.loadList = function (oForm, numberPage = 1, perPage = 15)
         data: data,
         success: function (arrResult) {
             $("#table-container").html(arrResult);
-            // phan trang
-            $(oForm)
-                .off('click.urlSearchPagination', '.main_paginate .pagination a[page]')
-                .on('click.urlSearchPagination', '.main_paginate .pagination a[page]', function (event) {
-                event.preventDefault();
-                var page = $(this).attr('page');
-                var perPage = $('#cbo_nuber_record_page').val();
-                myClass.loadList(oForm, page, perPage);
-            });
-            $(oForm)
-                .off('change.urlSearchPagination', '#cbo_nuber_record_page')
-                .on('change.urlSearchPagination', '#cbo_nuber_record_page', function () {
-                var page = $(oForm).find('#_currentPage').val();
-                var perPages = $(oForm).find('#cbo_nuber_record_page').val();
-                myClass.loadList(oForm, page, perPages);
-            });
             $(oForm).find('#cbo_nuber_record_page').val(perPage);
             var loadding = NclLib.successLoadding();
             myClass.loadevent(oForm);
