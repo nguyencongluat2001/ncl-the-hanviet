@@ -184,12 +184,17 @@ JS_UrlSearch.prototype.loadList = function (oForm, numberPage = 1, perPage = 15)
         success: function (arrResult) {
             $("#table-container").html(arrResult);
             // phan trang
-            $(oForm).find('.main_paginate .pagination a').click(function () {
+            $(oForm)
+                .off('click.urlSearchPagination', '.main_paginate .pagination a[page]')
+                .on('click.urlSearchPagination', '.main_paginate .pagination a[page]', function (event) {
+                event.preventDefault();
                 var page = $(this).attr('page');
                 var perPage = $('#cbo_nuber_record_page').val();
                 myClass.loadList(oForm, page, perPage);
             });
-            $(oForm).find('#cbo_nuber_record_page').change(function () {
+            $(oForm)
+                .off('change.urlSearchPagination', '#cbo_nuber_record_page')
+                .on('change.urlSearchPagination', '#cbo_nuber_record_page', function () {
                 var page = $(oForm).find('#_currentPage').val();
                 var perPages = $(oForm).find('#cbo_nuber_record_page').val();
                 myClass.loadList(oForm, page, perPages);
