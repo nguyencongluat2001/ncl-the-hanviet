@@ -1,17 +1,51 @@
+<input type="hidden" name="_currentPage" id="_currentPage" value="{{$paginator->currentPage()}}">
 <style>
-    .a {
-        color:red;
+    .search-pagination {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr) max-content;
+        align-items: center;
+        gap: .5rem;
+        width: 100%;
+    }
+    .search-pagination .main_paginate {
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+    .search-pagination .pagination {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        width: max-content;
+        margin: 0 auto;
+    }
+    .search-pagination #cbo_nuber_record_page {
+        width: 5rem;
+    }
+    @media (max-width: 767.98px) {
+        .search-pagination {
+            grid-template-columns: minmax(0, 1fr) max-content;
+        }
+        .search-pagination .dataTables_info {
+            grid-column: 1 / -1;
+        }
+        .search-pagination .main_paginate {
+            grid-column: 1 / -1;
+            grid-row: 2;
+        }
+        .search-pagination > div:last-child {
+            grid-column: 2;
+            grid-row: 1;
+        }
     }
 </style>
-<input type="hidden" name="_currentPage" id="_currentPage" value="{{$paginator->currentPage()}}">
-<div class="row">
-    <div class="col-sm-3">
+<div class="search-pagination">
+    <div>
         <div class="dataTables_info"><span class="page-link">Có {{$paginator->count()}}/ {{$paginator->total()}} bản ghi</span></div>
     </div>
-    <div class="col-sm-6">
-        <div class="main_paginate" >
+    <div class="main_paginate">
             @if ($paginator->hasPages())
-            <ul class="pagination pagination-sm" style="margin: 0;white-space: nowrap;text-align: center;display: flex;justify-content: center;">
+            <ul class="pagination pagination-sm">
                 {{-- Previous Page Link --}}
                 @if ($paginator->onFirstPage())
                 <li class="page-item disabled"><span class="page-link" style="color:black"><i class="fas fa-arrow-alt-circle-left fa-2x" style="color: steelblue;"></i></span></li>
@@ -46,7 +80,7 @@
                 @endif
             </ul>
             @else
-            <ul class="pagination pagination-sm" style="margin: 0;white-space: nowrap;text-align: center;display: flex;justify-content: center;">
+            <ul class="pagination pagination-sm">
                 <li class="page-item disabled"><span class="page-link" style="color:black !important"><i class="fas fa-arrow-alt-circle-left fa-2x" style="color: steelblue;"></i></i></span></li>
                 <li class="page-item active"><span class="page-link" style="color:black">1</span></li>
                 <li class="page-item disabled"><span class="page-link" style="color:black"><i class="fas fa-arrow-alt-circle-right fa-2x" style="color: steelblue;"></i></span></li>
@@ -55,8 +89,8 @@
         </div>
     </div>
     
-    <div class="col-sm-2">
-            <select id="cbo_nuber_record_page" class="col-sm-6 form-control input-sm" name="cbo_nuber_record_page">
+    <div>
+            <select id="cbo_nuber_record_page" class="form-control input-sm" name="cbo_nuber_record_page">
                 <option id="15" name="15" value="15">15</option>
                 <option id="30" name="30" value="30">30</option>
                 <option id="50" name="50" value="50">50</option>
