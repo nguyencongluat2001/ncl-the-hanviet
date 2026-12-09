@@ -73,7 +73,7 @@
     .word-search-page-filter .form-control { height: 38px; min-width: 0; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; }
     .word-search-page-button { height: 38px; margin: 0; padding: 0; border-radius: 10px; }
     .word-search-page-table { width: 100%; border: 0; border-radius: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-    .word-search-page-table th { padding: 12px 10px; border: 0; border-bottom: 1px solid #cbd5e1; background: #f3f6fa; color: #53627a; font-size: 12px; font-weight: 650; text-align: center !important; }
+    .word-search-page-table th { padding: 12px 10px; border: 0; border-bottom: 1px solid #cbd5e1; background: #d5deea !important; color: #34445c; font-size: 12px; font-weight: 650; text-align: center !important; }
     .word-search-page-table td { padding: 12px 10px; border: 0; border-bottom: 1px solid #dbe2ea; background: #fff; color: #263449; text-align: center !important; vertical-align: middle; overflow-wrap: anywhere; }
     .word-search-page-table tr:last-child td { border-bottom: 0; }
     .word-search-occurrence-column, .word-search-occurrence { width: 120px; }
@@ -83,7 +83,7 @@
     .word-search-actions { white-space: nowrap; }
     .word-search-actions .btn { min-width: 30px; padding: 5px 8px; margin: 0 2px; border-radius: 8px; }
     .word-search-page-table { display: table; width: 100%; table-layout: fixed; margin-bottom: 0; }
-    .word-search-page-table thead th { position: sticky; top: 0; z-index: 2; }
+    .word-search-page-table thead th { position: sticky; top: 0; z-index: 10; }
 
     @media (max-width: 575.98px) {
         .word-search-scroll { max-height: none; overflow: visible; border: 0; border-radius: 0; scrollbar-gutter: auto; }
