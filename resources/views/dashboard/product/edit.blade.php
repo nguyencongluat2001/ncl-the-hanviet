@@ -636,8 +636,8 @@
                         option.textContent = hanziOnly ? (item.name_chu_han || '') : [item.name_chu_han, item.name_han_viet, item.name_quan_hoa].filter(Boolean).join(' · ');
                         option.addEventListener('mouseenter', function() { option.style.background = '#f1f5f9'; });
                         option.addEventListener('mouseleave', function() { option.style.background = '#fff'; });
-                        option.addEventListener('mousedown', function(clickEvent) {
-                            clickEvent.preventDefault();
+                        function selectSuggestion(clickEvent) {
+                            if (clickEvent) clickEvent.preventDefault();
                             if (hanziOnly) {
                                 cell.textContent = item.name_chu_han || '';
                                 hideWordSuggestions();
@@ -650,13 +650,15 @@
                             if (cells[columnIndex % 2 === 0 ? columnIndex + 1 : columnIndex]) cells[columnIndex % 2 === 0 ? columnIndex + 1 : columnIndex].textContent = item.name_han_viet || '';
                             hideWordSuggestions();
                             editor.fire('change');
-                        });
+                        }
+                        // Mobile Safari/Chrome do not reliably dispatch mousedown for taps.
+                        option.addEventListener('mousedown', selectSuggestion);
+                        option.addEventListener('touchend', selectSuggestion, { passive: false });
                         suggestionBox.appendChild(option);
                     });
                 }
-                editor.document.on('mouseover', function(mouseEvent) {
+                function requestSuggestionsForCell(target) {
                     if (window.__hanvietSuggestionState !== suggestionState) return;
-                    var target = mouseEvent.data && mouseEvent.data.$.target;
                     var cell = target && target.closest ? target.closest('td') : null;
                     if (!cell || cell.cellIndex % 2 !== 0 || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return hideWordSuggestions();
                     var hanVietCell = cell.parentElement.cells[cell.cellIndex + 1];
@@ -680,8 +682,19 @@
                             })
                             .catch(function() { globalSuggestionCache[cacheKey] = []; displayGlobalMatches([]); });
                     }
+                }
+                editor.document.on('mouseover', function(mouseEvent) {
+                    var target = mouseEvent.data && mouseEvent.data.$.target;
+                    requestSuggestionsForCell(target);
                 });
-                editor.document.on('click', function() { window.setTimeout(hideWordSuggestions, 150); });
+                // Touch devices may not produce mouseover. Open suggestions on tap,
+                // and keep them open until a choice is made or another area is tapped.
+                editor.document.on('click', function(clickEvent) {
+                    var target = clickEvent.data && clickEvent.data.$.target;
+                    var cell = target && target.closest ? target.closest('td') : null;
+                    if (cell && cell.cellIndex % 2 === 0) requestSuggestionsForCell(target);
+                    else hideWordSuggestions();
+                });
                 editor.on('destroy', function() {
                     suggestionBox.remove();
                     if (window.__hanvietSuggestionState === suggestionState) window.__hanvietSuggestionState = null;
