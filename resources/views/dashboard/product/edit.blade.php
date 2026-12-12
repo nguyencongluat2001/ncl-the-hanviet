@@ -769,10 +769,31 @@
                     editableBody.setStyle('-webkit-overflow-scrolling', 'touch');
                     editableBody.setStyle('touch-action', 'pan-x pan-y');
                 }
+                // iOS Safari can leave CKEditor's iframe white for a few seconds
+                // after returning from another app. Nudge WebKit to repaint the
+                // existing editor layer without reloading or resetting its content.
+                function repaintEditorAfterResume() {
+                    if (document.visibilityState === 'hidden' || !editor.document) return;
+                    window.requestAnimationFrame(function() {
+                        if (!editor.document || !editor.window || !editor.window.$) return;
+                        var frame = editor.window.$.frameElement;
+                        if (!frame || !frame.isConnected) return;
+                        var previousTransform = frame.style.webkitTransform;
+                        frame.style.webkitTransform = 'translateZ(0)';
+                        void frame.offsetHeight;
+                        window.requestAnimationFrame(function() {
+                            if (frame.isConnected) frame.style.webkitTransform = previousTransform;
+                        });
+                    });
+                }
+                document.addEventListener('visibilitychange', repaintEditorAfterResume);
+                window.addEventListener('pageshow', repaintEditorAfterResume);
                 editor.on('dataReady', sizeTranslationTableForViewport);
                 window.addEventListener('resize', sizeTranslationTableForViewport);
                 editor.on('destroy', function() {
                     window.removeEventListener('resize', sizeTranslationTableForViewport);
+                    document.removeEventListener('visibilitychange', repaintEditorAfterResume);
+                    window.removeEventListener('pageshow', repaintEditorAfterResume);
                 });
                 if (!body.getText().trim() && !body.findOne('table')) {
                     var table = '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;width:100%;table-layout:fixed;border:1px solid #555">';
