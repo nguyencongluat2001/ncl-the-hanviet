@@ -150,7 +150,8 @@ class ProductDetailController extends Controller
         ]);
 
         $productId = $validated['product_id'];
-        // Một chữ Hán chỉ có một bản ghi đại diện trong từ điển dùng chung.
+        // Khử trùng theo chữ Hán, tuyệt đối không theo âm Hán Việt:
+        // nhiều chữ Hán có thể cùng một âm và mỗi chữ cần bản ghi riêng.
         $existing = ProductDetailModel::whereNotNull('name_chu_han')
             ->where('name_chu_han', '!=', '')
             ->orderBy('created_at')
@@ -181,6 +182,8 @@ class ProductDetailController extends Controller
                     continue;
                 }
 
+                // Chưa có chữ Hán này thì luôn tạo bản ghi mới, kể cả khi
+                // name_han_viet đã tồn tại trên một chữ Hán khác.
                 $detail = ProductDetailModel::create([
                     'id' => (string) Str::uuid(),
                     'product_id' => $productId,
