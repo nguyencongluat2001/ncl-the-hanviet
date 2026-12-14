@@ -270,23 +270,25 @@ function readURL(input) {
         var section = Number(selectedColumn);
         var copyAllColumns = selectedColumn === 'all';
         var copyType = document.getElementById('hanzi_copy_type').value;
-        var headingLabel = copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán';
+        var headingLabels = copyType === 'both' ? ['Chữ Hán', 'Hán việt'] : [copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán'];
+        var headingLabel = headingLabels.join(' và ');
+        var headingPattern = new RegExp('^\\d+\\s*(' + headingLabels.join('|') + ')$', 'i');
         var table = editor && Array.prototype.find.call(editor.document.$.querySelectorAll('table'), function(candidate) {
             return candidate.rows.length && Array.prototype.some.call(candidate.rows[0].cells, function(cell) {
                 var heading = cell.textContent.trim();
-                return new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading)
+                return headingPattern.test(heading)
                     && (copyAllColumns || parseInt(heading, 10) === section);
             });
         });
         if (!table) {
-            Swal.fire('Không tìm thấy bảng', 'Bảng cần có các cột Chữ Hán và Hán Việt tương ứng từ 1 đến 6.', 'warning');
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có cột ' + headingLabel + ' tương ứng từ 1 đến 6.', 'warning');
             return;
         }
 
         var targetColumns = [];
         Array.prototype.some.call(table.rows[0].cells, function(cell, index) {
             var heading = cell.textContent.trim();
-            if (new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && (copyAllColumns || parseInt(heading, 10) === section)) targetColumns.push(index);
+            if (headingPattern.test(heading) && (copyAllColumns || parseInt(heading, 10) === section)) targetColumns.push(index);
             return false;
         });
         var lines = [];
@@ -316,7 +318,7 @@ function readURL(input) {
 
         var copiedText = lines.join('\n');
         var successMessage = copyAllColumns
-            ? 'Đã sao chép 6 cột ' + headingLabel + ', giữ nguyên hàng và ô trống.'
+            ? 'Đã sao chép các cột ' + headingLabel + ', giữ nguyên hàng và ô trống.'
             : 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
         function fallbackCopy() {
             var input = document.createElement('textarea');

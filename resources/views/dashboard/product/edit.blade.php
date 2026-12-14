@@ -42,6 +42,7 @@
                             <select id="hanzi_copy_type" class="form-control form-control-sm" aria-label="Chọn loại chữ để sao chép">
                                 <option value="hanzi">Chữ Hán</option>
                                 <option value="hanviet">Hán Việt</option>
+                                <option value="both">Chữ Hán + Hán Việt</option>
                             </select>
                             <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột để sao chép">
                                 <option value="all">Tất cả các cột</option>
