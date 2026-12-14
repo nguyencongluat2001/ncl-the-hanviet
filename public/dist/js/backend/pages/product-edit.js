@@ -274,11 +274,12 @@ function readURL(input) {
         var table = editor && Array.prototype.find.call(editor.document.$.querySelectorAll('table'), function(candidate) {
             return candidate.rows.length && Array.prototype.some.call(candidate.rows[0].cells, function(cell) {
                 var heading = cell.textContent.trim();
-                return new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && (copyAllColumns || parseInt(heading, 10) === section);
+                return new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading)
+                    && (copyAllColumns || parseInt(heading, 10) === section);
             });
         });
         if (!table) {
-            Swal.fire('Không tìm thấy bảng', 'Bảng cần có cột ' + headingLabel + ' tương ứng từ 1 đến 6.', 'warning');
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có các cột Chữ Hán và Hán Việt tương ứng từ 1 đến 6.', 'warning');
             return;
         }
 
@@ -289,21 +290,34 @@ function readURL(input) {
             return false;
         });
         var lines = [];
-        Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
-            targetColumns.forEach(function(targetColumn) {
-                var cell = row.cells[targetColumn];
-                var value = cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ') : '';
-                value = copyType === 'hanzi' ? value.replace(/\s+/g, '') : value.replace(/\s+/g, ' ');
-                if (value) lines.push(value);
+        if (copyAllColumns) {
+            Array.prototype.forEach.call(table.rows, function(row) {
+                var cells = [];
+                targetColumns.forEach(function(targetColumn) {
+                    var cell = row.cells[targetColumn];
+                    cells.push(cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ') : '');
+                });
+                lines.push(cells.join('\t'));
             });
-        });
+        } else {
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+                targetColumns.forEach(function(targetColumn) {
+                    var cell = row.cells[targetColumn];
+                    var value = cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ') : '';
+                    value = copyType === 'hanzi' ? value.replace(/\s+/g, '') : value.replace(/\s+/g, ' ');
+                    if (value) lines.push(value);
+                });
+            });
+        }
         if (!lines.length) {
-            Swal.fire('Cột đang trống', 'Không có nội dung ' + headingLabel + (copyAllColumns ? ' trong bảng.' : ' trong cột ' + section + '.'), 'info');
+            Swal.fire('Cột đang trống', copyAllColumns ? 'Bảng không có nội dung để sao chép.' : 'Không có nội dung ' + headingLabel + ' trong cột ' + section + '.', 'info');
             return;
         }
 
         var copiedText = lines.join('\n');
-        var successMessage = 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + (copyAllColumns ? ' ở tất cả các cột.' : ' ở cột ' + section + '.');
+        var successMessage = copyAllColumns
+            ? 'Đã sao chép 6 cột ' + headingLabel + ', giữ nguyên hàng và ô trống.'
+            : 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
         function fallbackCopy() {
             var input = document.createElement('textarea');
             var modal = document.querySelector('.product-edit-dialog');
