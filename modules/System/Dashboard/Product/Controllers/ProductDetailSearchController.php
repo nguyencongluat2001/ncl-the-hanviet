@@ -21,7 +21,9 @@ class ProductDetailSearchController extends Controller
         $query = ProductDetailModel::query();
 
         if ($search !== '') {
-            $query->where($searchBy, 'like', '%' . $search . '%');
+            // The database's default utf8mb4_unicode_ci collation ignores Vietnamese
+            // diacritics, so "thụ" also matches unrelated readings such as "Thượng".
+            $query->whereRaw("LOWER(`{$searchBy}`) COLLATE utf8mb4_bin LIKE LOWER(?)", ['%' . $search . '%']);
         }
 
         $details = $query->orderByDesc('occurrence_count')

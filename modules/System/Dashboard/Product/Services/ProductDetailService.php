@@ -21,7 +21,8 @@ class ProductDetailService extends Service
         $search = trim((string) $search);
 
         if ($search !== '' && in_array($searchBy, $columns, true)) {
-            $query->where($searchBy, 'like', '%' . $search . '%');
+            // Match accents exactly while still allowing case-insensitive searches.
+            $query->whereRaw("LOWER(`{$searchBy}`) COLLATE utf8mb4_bin LIKE LOWER(?)", ['%' . $search . '%']);
         }
 
         return $query->orderBy('sort_order')->orderBy('created_at')->get();

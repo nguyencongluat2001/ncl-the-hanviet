@@ -361,7 +361,8 @@ function readURL(input) {
                 var suggestionBox = document.createElement('div');
                 suggestionBox.className = 'hanviet-word-suggestions';
                 suggestionBox.style.cssText = 'display:none;position:fixed;z-index:20000;max-height:240px;min-width:180px;max-width:320px;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.18);padding:4px;font:14px Arial,sans-serif';
-                document.body.appendChild(suggestionBox);
+                var mobileSuggestions = window.matchMedia('(max-width: 767px)').matches;
+                (mobileSuggestions ? editor.document.$.body : document.body).appendChild(suggestionBox);
                 var suggestionState = { editor: editor, box: suggestionBox, requestId: 0 };
                 window.__hanvietSuggestionState = suggestionState;
                 function hideWordSuggestions() {
@@ -429,10 +430,7 @@ function readURL(input) {
                     }).slice(0, 10);
                     if (!matches.length) return hideWordSuggestions();
 
-                    var frameRect = editor.window.$.frameElement.getBoundingClientRect();
                     var cellRect = cell.getBoundingClientRect();
-                    suggestionBox.style.left = Math.max(8, frameRect.left + cellRect.left) + 'px';
-                    suggestionBox.style.top = Math.min(window.innerHeight - 250, frameRect.top + cellRect.bottom) + 'px';
                     // Sự kiện mouseover nổi bọt từ các phần tử con trong ô;
                     // thay danh sách cũ thay vì nối thêm một bản sao mỗi lần.
                     suggestionBox.innerHTML = '';
@@ -465,15 +463,31 @@ function readURL(input) {
                         option.addEventListener('touchend', selectSuggestion, { passive: false });
                         suggestionBox.appendChild(option);
                     });
+                    var viewportWidth = mobileSuggestions ? editor.window.$.innerWidth : window.innerWidth;
+                    var viewportHeight = mobileSuggestions ? editor.window.$.innerHeight : window.innerHeight;
+                    var frameRect = mobileSuggestions ? null : editor.window.$.frameElement.getBoundingClientRect();
+                    var left = mobileSuggestions ? cellRect.left : frameRect.left + cellRect.left;
+                    left = Math.max(8, Math.min(left, viewportWidth - suggestionBox.offsetWidth - 8));
+                    var cellTop = mobileSuggestions ? cellRect.top : frameRect.top + cellRect.top;
+                    var cellBottom = mobileSuggestions ? cellRect.bottom : frameRect.top + cellRect.bottom;
+                    var top = cellBottom + 4;
+                    if (top + suggestionBox.offsetHeight > viewportHeight - 8) {
+                        top = cellTop - suggestionBox.offsetHeight - 4;
+                    }
+                    top = Math.max(8, Math.min(top, viewportHeight - suggestionBox.offsetHeight - 8));
+                    suggestionBox.style.left = left + 'px';
+                    suggestionBox.style.top = top + 'px';
                 }
                 function requestSuggestionsForCell(target) {
                     if (window.__hanvietSuggestionState !== suggestionState) return;
                     var cell = target && target.closest ? target.closest('td') : null;
-                    if (!cell || cell.cellIndex % 2 !== 0 || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return hideWordSuggestions();
+                    // Keep the popup open while the pointer leaves the iframe cell
+                    // and travels to the popup in the parent document.
+                    if (!cell || cell.cellIndex % 2 !== 0 || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return;
                     var hanVietCell = cell.parentElement.cells[cell.cellIndex + 1];
-                    if (!hanVietCell) return hideWordSuggestions();
+                    if (!hanVietCell) return;
                     var keyword = hanVietCell.textContent.trim();
-                    if (!keyword) return hideWordSuggestions();
+                    if (!keyword) return;
                     var requestId = ++suggestionState.requestId;
                     var cacheKey = keyword.toLocaleLowerCase();
                     function displayGlobalMatches(items) {
