@@ -45,7 +45,8 @@
                                 <option value="both">Chữ Hán + Hán Việt</option>
                             </select>
                             <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột để sao chép">
-                                <option value="all">Tất cả các cột</option>
+                                <option value="all_hanzi">Tất cả cột (chỉ Chữ Hán)</option>
+                                <option value="all">Tất cả cột + dịch Hán Việt</option>
                                 <option value="1">Cột 1</option><option value="2">Cột 2</option><option value="3">Cột 3</option>
                                 <option value="4">Cột 4</option><option value="5">Cột 5</option><option value="6">Cột 6</option>
                             </select>
@@ -122,7 +123,7 @@
         vertical-align: middle;
     }
     #hanzi_copy_type { width: 88px; min-width: 88px; padding: 4px 6px; }
-    #hanzi_copy_column { width: 72px; min-width: 72px; padding: 4px 6px; }
+    #hanzi_copy_column { width: 210px; min-width: 210px; padding: 4px 6px; }
     #btn_copy_hanzi_column { width: 100px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px !important; transform: none !important; }
     .product-edit-dialog { margin: 0 !important; }
     .product-edit-dialog .cke_top { display: none !important; }

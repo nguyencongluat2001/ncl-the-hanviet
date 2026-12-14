@@ -268,9 +268,14 @@ function readURL(input) {
         var editor = CKEDITOR.instances.decision;
         var selectedColumn = document.getElementById('hanzi_copy_column').value;
         var section = Number(selectedColumn);
-        var copyAllColumns = selectedColumn === 'all';
+        var copyAllHanzi = selectedColumn === 'all_hanzi';
+        var copyAllWithHanviet = selectedColumn === 'all';
+        var copyAllColumns = copyAllHanzi || copyAllWithHanviet;
         var copyType = document.getElementById('hanzi_copy_type').value;
-        var headingLabels = copyType === 'both' ? ['Chữ Hán', 'Hán việt'] : [copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán'];
+        if (copyAllHanzi) copyType = 'hanzi';
+        if (copyAllWithHanviet) copyType = 'both';
+        var copyBoth = copyType === 'both';
+        var headingLabels = copyBoth ? ['Chữ Hán', 'Hán việt'] : [copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán'];
         var headingLabel = headingLabels.join(' và ');
         var headingPattern = new RegExp('^\\d+\\s*(' + headingLabels.join('|') + ')$', 'i');
         var table = editor && Array.prototype.find.call(editor.document.$.querySelectorAll('table'), function(candidate) {
@@ -326,7 +331,9 @@ function readURL(input) {
 
         var copiedText = lines.join('\n');
         var successMessage = copyAllColumns
-            ? 'Đã sao chép các cột ' + headingLabel + ', giữ nguyên hàng và ô trống.'
+            ? (copyAllWithHanviet
+                ? 'Đã sao chép tất cả cột Chữ Hán và Hán Việt, giữ nguyên hàng và ô trống.'
+                : 'Đã sao chép tất cả cột Chữ Hán, giữ nguyên hàng và ô trống.')
             : 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
         function fallbackCopy() {
             var input = document.createElement('textarea');
