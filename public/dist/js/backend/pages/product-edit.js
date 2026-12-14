@@ -301,6 +301,14 @@ function readURL(input) {
                 });
                 lines.push(cells.join('\t'));
             });
+        } else if (copyType === 'both') {
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+                var values = targetColumns.map(function(targetColumn) {
+                    var cell = row.cells[targetColumn];
+                    return cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ').replace(/\s+/g, ' ') : '';
+                });
+                if (values.some(function(value) { return value !== ''; })) lines.push(values.join('\t'));
+            });
         } else {
             Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
                 targetColumns.forEach(function(targetColumn) {
