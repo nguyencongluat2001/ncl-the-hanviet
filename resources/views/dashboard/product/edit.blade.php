@@ -44,6 +44,7 @@
                                 <option value="hanviet">Hán Việt</option>
                             </select>
                             <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột để sao chép">
+                                <option value="all">Tất cả các cột</option>
                                 <option value="1">Cột 1</option><option value="2">Cột 2</option><option value="3">Cột 3</option>
                                 <option value="4">Cột 4</option><option value="5">Cột 5</option><option value="6">Cột 6</option>
                             </select>

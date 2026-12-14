@@ -266,13 +266,15 @@ function readURL(input) {
 
     window.copyHanziColumn = function() {
         var editor = CKEDITOR.instances.decision;
-        var section = Number(document.getElementById('hanzi_copy_column').value);
+        var selectedColumn = document.getElementById('hanzi_copy_column').value;
+        var section = Number(selectedColumn);
+        var copyAllColumns = selectedColumn === 'all';
         var copyType = document.getElementById('hanzi_copy_type').value;
         var headingLabel = copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán';
         var table = editor && Array.prototype.find.call(editor.document.$.querySelectorAll('table'), function(candidate) {
             return candidate.rows.length && Array.prototype.some.call(candidate.rows[0].cells, function(cell) {
                 var heading = cell.textContent.trim();
-                return new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && parseInt(heading, 10) === section;
+                return new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && (copyAllColumns || parseInt(heading, 10) === section);
             });
         });
         if (!table) {
@@ -280,29 +282,28 @@ function readURL(input) {
             return;
         }
 
-        var targetColumn = -1;
+        var targetColumns = [];
         Array.prototype.some.call(table.rows[0].cells, function(cell, index) {
             var heading = cell.textContent.trim();
-            if (new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && parseInt(heading, 10) === section) {
-                targetColumn = index;
-                return true;
-            }
+            if (new RegExp('^\\d+\\s*' + headingLabel + '$', 'i').test(heading) && (copyAllColumns || parseInt(heading, 10) === section)) targetColumns.push(index);
             return false;
         });
         var lines = [];
         Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
-            var cell = row.cells[targetColumn];
-            var value = cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ') : '';
-            value = copyType === 'hanzi' ? value.replace(/\s+/g, '') : value.replace(/\s+/g, ' ');
-            if (value) lines.push(value);
+            targetColumns.forEach(function(targetColumn) {
+                var cell = row.cells[targetColumn];
+                var value = cell ? cell.textContent.trim().replace(/[\u00a0\u200b\ufeff]/g, ' ') : '';
+                value = copyType === 'hanzi' ? value.replace(/\s+/g, '') : value.replace(/\s+/g, ' ');
+                if (value) lines.push(value);
+            });
         });
         if (!lines.length) {
-            Swal.fire('Cột đang trống', 'Không có nội dung ' + headingLabel + ' trong cột ' + section + '.', 'info');
+            Swal.fire('Cột đang trống', 'Không có nội dung ' + headingLabel + (copyAllColumns ? ' trong bảng.' : ' trong cột ' + section + '.'), 'info');
             return;
         }
 
         var copiedText = lines.join('\n');
-        var successMessage = 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
+        var successMessage = 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + (copyAllColumns ? ' ở tất cả các cột.' : ' ở cột ' + section + '.');
         function fallbackCopy() {
             var input = document.createElement('textarea');
             var modal = document.querySelector('.product-edit-dialog');
