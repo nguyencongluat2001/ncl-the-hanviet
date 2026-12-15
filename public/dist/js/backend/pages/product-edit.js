@@ -298,7 +298,7 @@ function readURL(input) {
         });
         var lines = [];
         if (copyAllColumns) {
-            Array.prototype.forEach.call(table.rows, function(row) {
+            Array.prototype.forEach.call(copyAllWithHanviet ? table.querySelectorAll('tbody tr') : table.rows, function(row) {
                 var cells = [];
                 targetColumns.forEach(function(targetColumn) {
                     var cell = row.cells[targetColumn];
@@ -330,7 +330,13 @@ function readURL(input) {
         }
 
         var copiedText = lines.map(function(line) {
-            return copyBoth ? line.replace(/\t/g, ' ') : line;
+            if (!copyBoth) return line;
+            var values = line.split('\t');
+            var pairs = [];
+            for (var pairIndex = 0; pairIndex < values.length; pairIndex += 2) {
+                pairs.push((values[pairIndex] || '') + '  ' + (values[pairIndex + 1] || ''));
+            }
+            return pairs.join('    ');
         }).join('\n');
         var copiedHtml = copyBoth ? '<div>' + lines.map(function(line) {
             var values = line.split('\t');
@@ -338,9 +344,9 @@ function readURL(input) {
             for (var pairIndex = 0; pairIndex < values.length; pairIndex += 2) {
                 var hanzi = (values[pairIndex] || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 var hanviet = (values[pairIndex + 1] || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                pairs.push('<span style="display:inline-block;white-space:nowrap;vertical-align:baseline;margin-right:8px"><span style="font-size:16px">' + hanzi + '</span> <span style="font-size:11px;vertical-align:baseline">' + hanviet + '</span></span>');
+                pairs.push('<span style="font-size:16px;vertical-align:baseline">' + hanzi + '</span>&nbsp;&nbsp;<span style="font-size:11px;vertical-align:baseline">' + hanviet + '</span>&nbsp;&nbsp;&nbsp;&nbsp;');
             }
-            return '<p style="margin:0">' + pairs.join('') + '</p>';
+            return '<p style="margin:0 0 8px 0;line-height:1.8">' + pairs.join('') + '</p>';
         }).join('') + '</div>' : '';
         var successMessage = copyAllColumns
             ? (copyAllWithHanviet
