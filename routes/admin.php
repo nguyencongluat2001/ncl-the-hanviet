@@ -62,7 +62,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
             Route::prefix('/product')->group(function () {
                 Route::get('/index', [ProductController::class, 'index']);
                 Route::get('/loadList',[ProductController::class,'loadList']);
-                Route::get('/export-word', [ProductController::class, 'exportWord']);
                 Route::post('/edit', [ProductController::class,'edit']);
                 Route::post('/createForm', [ProductController::class,'createForm']);
                 Route::post('/create', [ProductController::class,'create']);
