@@ -428,6 +428,30 @@ function readURL(input) {
                 var body = editor.document.getBody();
                 editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 518px !important; min-width: 518px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } table td { padding-top: 0 !important; padding-bottom: 0 !important; } table td p { margin-top: 0 !important; margin-bottom: 0 !important; } }');
 
+                var hanziFontFamily = document.getElementById('hanzi_font_family');
+                var hanziFontSize = document.getElementById('hanzi_font_size');
+                function applyHanziFontSettings(markChanged) {
+                    if (!hanziFontFamily || !hanziFontSize) return;
+                    var family = hanziFontFamily.value;
+                    var size = hanziFontSize.value;
+                    Array.prototype.forEach.call(body.$.querySelectorAll('table'), function(table) {
+                        if (!table.rows.length || table.rows[0].cells.length !== 12) return;
+                        Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+                            for (var cellIndex = 0; cellIndex < row.cells.length; cellIndex += 2) {
+                                var cell = row.cells[cellIndex];
+                                if (family) cell.style.fontFamily = family;
+                                else cell.style.removeProperty('font-family');
+                                if (size) cell.style.fontSize = size;
+                                else cell.style.removeProperty('font-size');
+                            }
+                        });
+                    });
+                    if (markChanged !== false) editor.fire('change');
+                }
+                if (hanziFontFamily) hanziFontFamily.onchange = function() { applyHanziFontSettings(true); };
+                if (hanziFontSize) hanziFontSize.onchange = function() { applyHanziFontSettings(true); };
+                applyHanziFontSettings(false);
+
                 // Gợi ý chữ Hán toàn hệ thống theo âm Hán Việt của ô kế bên.
                 var wordSuggestions = [];
                 var globalSuggestionCache = {};

@@ -52,6 +52,21 @@
                             </select>
                             <button id="btn_copy_hanzi_column" class="btn btn-outline-secondary btn-sm" type="button" onclick="copyHanziColumn()">Sao chép</button>
                         </div>
+                        <div class="hanzi-font-actions" aria-label="Định dạng chữ Hán trong bảng">
+                            <select id="hanzi_font_family" class="form-control form-control-sm" aria-label="Chọn font chữ Hán">
+                                <option value="">Font chữ Hán</option>
+                                <option value="'AR PL UKai TW', serif" selected>AR PL UKai TW</option>
+                                <option value="serif">Serif</option>
+                                <option value="sans-serif">Sans-serif</option>
+                            </select>
+                            <select id="hanzi_font_size" class="form-control form-control-sm" aria-label="Chọn cỡ chữ Hán">
+                                <option value="">Cỡ chữ</option>
+                                <option value="12px">12</option><option value="16px">16</option>
+                                <option value="20px">20</option><option value="24px">24</option>
+                                <option value="28px">28</option><option value="32px">32</option>
+                                <option value="36px">36</option><option value="48px">48</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="row">
                     <div class="col-md-6">
@@ -108,9 +123,12 @@
     .product-edit-layout { align-items: stretch; }
     .product-edit-actions-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 10px; }
     .hanzi-copy-actions { display: inline-flex; flex: 0 0 auto; align-items: center; align-self: center; gap: 6px; white-space: nowrap; }
+    .hanzi-font-actions { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; white-space: nowrap; }
     #hanzi_copy_type,
     #hanzi_copy_column,
-    #btn_copy_hanzi_column {
+    #btn_copy_hanzi_column,
+    #hanzi_font_family,
+    #hanzi_font_size {
         height: 32px !important;
         min-height: 32px !important;
         box-sizing: border-box;
@@ -129,6 +147,8 @@
     }
     #hanzi_copy_type { width: 88px; min-width: 88px; padding: 4px 6px; }
     #hanzi_copy_column { width: 210px; min-width: 210px; padding: 4px 6px; }
+    #hanzi_font_family { width: 150px; min-width: 150px; padding: 4px 6px; }
+    #hanzi_font_size { width: 82px; min-width: 82px; padding: 4px 6px; }
     #btn_copy_hanzi_column { width: 100px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px !important; transform: none !important; }
     .product-edit-dialog { margin: 0 !important; }
     .product-edit-dialog .cke_top { display: none !important; }
