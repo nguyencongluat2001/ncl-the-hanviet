@@ -279,6 +279,35 @@ function readURL(input) {
             Swal.fire('Không tìm thấy bảng', 'Bảng cần có đủ 12 cột chữ Hán và Hán Việt.', 'warning');
             return;
         }
+        var selectedColumn = document.getElementById('hanzi_copy_column').value;
+        var copyType = document.getElementById('hanzi_copy_type').value;
+        if (selectedColumn === 'all_hanzi') copyType = 'hanzi';
+        if (selectedColumn === 'all') copyType = 'both';
+        var section = Number(selectedColumn);
+        var selectedIndexes = [];
+        for (var sourceColumn = 0; sourceColumn < 12; sourceColumn++) {
+            var isHanziColumn = sourceColumn % 2 === 0;
+            var belongsToSection = 6 - Math.floor(sourceColumn / 2) === section;
+            var selectedType = copyType === 'both' || (copyType === 'hanzi' && isHanziColumn) || (copyType === 'hanviet' && !isHanziColumn);
+            var selectedSection = selectedColumn === 'all' || selectedColumn === 'all_hanzi' || belongsToSection;
+            if (selectedType && selectedSection) selectedIndexes.push(sourceColumn);
+        }
+        if (!selectedIndexes.length) {
+            Swal.fire('Không có cột để xuất', 'Không tìm thấy cột phù hợp với lựa chọn hiện tại.', 'warning');
+            return;
+        }
+        var columnWidth = (100 / selectedIndexes.length).toFixed(3) + '%';
+        Array.prototype.forEach.call(table.rows, function(row) {
+            Array.prototype.forEach.call(Array.prototype.slice.call(row.cells), function(cell, index) {
+                if (selectedIndexes.indexOf(index) === -1) {
+                    cell.remove();
+                    return;
+                }
+                var hanziCell = index % 2 === 0;
+                cell.removeAttribute('border');
+                cell.setAttribute('style', 'width:' + columnWidth + ';height:14mm;padding:2px 1px;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? '26pt' : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
+            });
+        });
         Array.prototype.forEach.call(table.querySelectorAll('thead'), function(header) { header.remove(); });
         Array.prototype.forEach.call(table.rows, function(row) {
             if (row.cells.length && row.cells[0].tagName.toLowerCase() === 'th') row.remove();
@@ -300,10 +329,8 @@ function readURL(input) {
         table.setAttribute('style', 'width:100%;height:278mm;border:none;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;mso-border-alt:none;');
         Array.prototype.forEach.call(rows, function(row) {
             row.setAttribute('style', 'height:' + rowHeight + 'mm;mso-height-rule:exactly;');
-            Array.prototype.forEach.call(row.cells, function(cell, index) {
-                var hanziCell = index % 2 === 0;
-                cell.removeAttribute('border');
-                cell.setAttribute('style', 'width:8.333%;height:' + rowHeight + 'mm;padding:2px 1px;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? '26pt' : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
+            Array.prototype.forEach.call(row.cells, function(cell) {
+                cell.style.height = rowHeight + 'mm';
             });
         });
         var productName = (document.getElementById('name') && document.getElementById('name').value || 'bang-chu-han').trim();
