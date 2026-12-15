@@ -292,13 +292,18 @@ function readURL(input) {
         var rows = table.querySelectorAll('tbody tr');
         var rowHeight = Math.max(8, 278 / Math.max(1, rows.length));
         table.removeAttribute('border');
-        table.setAttribute('style', 'width:100%;height:278mm;border:0;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;');
+        table.setAttribute('border', '0');
+        table.setAttribute('frame', 'void');
+        table.setAttribute('rules', 'none');
+        table.setAttribute('cellspacing', '0');
+        table.setAttribute('cellpadding', '0');
+        table.setAttribute('style', 'width:100%;height:278mm;border:none;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;mso-border-alt:none;');
         Array.prototype.forEach.call(rows, function(row) {
             row.setAttribute('style', 'height:' + rowHeight + 'mm;mso-height-rule:exactly;');
             Array.prototype.forEach.call(row.cells, function(cell, index) {
                 var hanziCell = index % 2 === 0;
                 cell.removeAttribute('border');
-                cell.setAttribute('style', 'width:8.333%;height:' + rowHeight + 'mm;padding:2px 1px;border:0;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? '26pt' : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
+                cell.setAttribute('style', 'width:8.333%;height:' + rowHeight + 'mm;padding:2px 1px;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? '26pt' : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
             });
         });
         var productName = (document.getElementById('name') && document.getElementById('name').value || 'bang-chu-han').trim();
