@@ -328,7 +328,7 @@ function readURL(input) {
         table.setAttribute('style', 'width:20cm;height:278mm;border:none;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;mso-width-alt:11339;mso-border-alt:none;');
         Array.prototype.forEach.call(rows, function(row) {
             row.setAttribute('style', 'height:' + rowHeight + 'mm;mso-height-rule:exactly;');
-            Array.prototype.forEach.call(row.cells, function(cell) {
+            Array.prototype.forEach.call(row.cells, function(cell, index) {
                 var cellWidthPixels = copyType === 'both' ? Math.round(756 * (index % 2 === 0 ? 0.05 : 0.11667)) : Math.round(756 / selectedIndexes.length);
                 cell.setAttribute('width', String(cellWidthPixels));
                 cell.style.height = rowHeight + 'mm';
