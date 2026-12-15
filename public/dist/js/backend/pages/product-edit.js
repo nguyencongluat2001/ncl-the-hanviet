@@ -316,7 +316,7 @@ function readURL(input) {
             if (isEmpty) row.remove();
         });
         var rows = table.querySelectorAll('tbody tr');
-        var rowHeight = Math.max(8, 278 / Math.max(1, rows.length));
+        var rowHeight = 278 / Math.max(1, rows.length);
         table.removeAttribute('border');
         Array.prototype.forEach.call(table.querySelectorAll('colgroup'), function(colgroup) { colgroup.remove(); });
         table.setAttribute('border', '0');
@@ -333,9 +333,25 @@ function readURL(input) {
                 cell.style.height = rowHeight + 'mm';
             });
         });
+        var wordContent = Array.prototype.map.call(rows, function(row) {
+            var values = Array.prototype.map.call(row.cells, function(cell) {
+                return cell.textContent.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            });
+            var items = [];
+            if (copyType === 'both') {
+                for (var pairIndex = 0; pairIndex < values.length; pairIndex += 2) {
+                    items.push('<span style="display:inline-block;box-sizing:border-box;width:' + (20 / Math.max(1, values.length / 2)).toFixed(3) + 'cm;vertical-align:middle;white-space:nowrap"><span style="font-family:\'AR PL UKai TW\',serif;font-size:22pt">' + (values[pairIndex] || '') + '</span>&nbsp;<span style="font-family:Arial,sans-serif;font-size:11pt">' + (values[pairIndex + 1] || '') + '</span></span>');
+                }
+            } else {
+                values.forEach(function(value) {
+                    items.push('<span style="display:inline-block;box-sizing:border-box;width:' + (20 / values.length).toFixed(3) + 'cm;text-align:center;vertical-align:middle;white-space:nowrap;font-family:' + (hanziOnlyExport ? "'AR PL UKai TW',serif" : 'Arial,sans-serif') + ';font-size:' + (hanziOnlyExport ? '22pt' : '11pt') + '">' + value + '</span>');
+                });
+            }
+            return '<p style="margin:0;mso-margin-top-alt:0;mso-margin-bottom-alt:0;height:' + rowHeight + 'mm;line-height:' + rowHeight + 'mm;mso-line-height-rule:exactly;white-space:nowrap">' + items.join('') + '</p>';
+        }).join('');
         var productName = (document.getElementById('name') && document.getElementById('name').value || 'bang-chu-han').trim();
         var safeName = productName.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-');
-        var wordHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:0.5cm;mso-page-orientation:portrait}div.Section1{page:Section1}table{width:100%;border-collapse:collapse}tr{page-break-inside:avoid}</style></head><body><div class="Section1">' + table.outerHTML + '</div></body></html>';
+        var wordHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:0.5cm;mso-page-orientation:portrait}div.Section1{page:Section1;width:20cm}p{page-break-inside:avoid}</style></head><body><div class="Section1">' + wordContent + '</div></body></html>';
         var file = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
         var downloadUrl = URL.createObjectURL(file);
         var downloadLink = document.createElement('a');
