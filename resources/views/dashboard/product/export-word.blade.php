@@ -9,10 +9,12 @@
         body { font-family: Arial, sans-serif; }
         .product-word-item { page-break-before: always; break-before: page; }
         .product-word-item:first-child { page-break-before: auto; break-before: auto; }
-        .product-word-title { margin: 0 0 6pt; font-size: 12pt; font-weight: bold; }
         .product-word-decision { width: 100%; }
         .product-word-decision table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
-        .product-word-decision th, .product-word-decision td { min-width: 0 !important; overflow-wrap: anywhere; }
+        .product-word-decision thead { display: none !important; }
+        .product-word-decision th, .product-word-decision td { min-width: 0 !important; overflow-wrap: anywhere; vertical-align: middle; }
+        .product-word-decision tbody td:nth-child(odd) { width: 5% !important; font-family: 'AR PL UKai TW', serif !important; font-size: 22pt !important; line-height: 1 !important; text-align: center !important; }
+        .product-word-decision tbody td:nth-child(even) { width: 11.667% !important; font-family: Arial, sans-serif !important; font-size: 11pt !important; line-height: 1 !important; text-align: left !important; white-space: nowrap; }
         .product-word-decision p { margin-top: 0; margin-bottom: 0; }
     </style>
 </head>
@@ -20,7 +22,6 @@
     <div class="Section1">
         @forelse($products as $product)
             <div class="product-word-item">
-                <h2 class="product-word-title">{{ $product->name }}</h2>
                 <div class="product-word-decision">
                     @if(trim((string) $product->decision) !== '')
                         {!! $product->decision !!}
