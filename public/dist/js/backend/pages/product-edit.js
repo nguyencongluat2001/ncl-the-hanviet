@@ -333,11 +333,14 @@ function readURL(input) {
             return copyBoth ? line.replace(/\t/g, ' ') : line;
         }).join('\n');
         var copiedHtml = copyBoth ? '<div>' + lines.map(function(line) {
-            return '<p style="margin:0">' + line.split('\t').map(function(value, index) {
-                var escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                var isHanzi = index % 2 === 0;
-                return '<span style="font-size:' + (isHanzi ? '16px' : '11px') + '">' + escaped + '</span>';
-            }).join(' ') + '</p>';
+            var values = line.split('\t');
+            var pairs = [];
+            for (var pairIndex = 0; pairIndex < values.length; pairIndex += 2) {
+                var hanzi = (values[pairIndex] || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                var hanviet = (values[pairIndex + 1] || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                pairs.push('<span style="display:inline-block;white-space:nowrap;vertical-align:baseline;margin-right:8px"><span style="font-size:16px">' + hanzi + '</span> <span style="font-size:11px;vertical-align:baseline">' + hanviet + '</span></span>');
+            }
+            return '<p style="margin:0">' + pairs.join('') + '</p>';
         }).join('') + '</div>' : '';
         var successMessage = copyAllColumns
             ? (copyAllWithHanviet
