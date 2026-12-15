@@ -301,8 +301,16 @@ function readURL(input) {
                 var hanziCell = index % 2 === 0;
                 var cellWidth = copyType === 'both' ? (hanziCell ? '5%' : '11.667%') : columnWidth;
                 cell.removeAttribute('border');
+                if (!hanziCell) cell.textContent = cell.textContent.trim().replace(/\s+/g, '\u00a0');
                 var cellFontSize = hanziCell ? '22pt' : '11pt';
-                cell.setAttribute('style', 'width:' + cellWidth + ';height:10mm;padding:0;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';white-space:nowrap;font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + cellFontSize + ';line-height:1;mso-height-rule:exactly;');
+                var cellParagraphs = cell.querySelectorAll('p');
+                Array.prototype.forEach.call(cellParagraphs, function(paragraph) {
+                    paragraph.style.margin = '0';
+                    paragraph.style.padding = '0';
+                    paragraph.style.lineHeight = '1';
+                    paragraph.style.whiteSpace = 'nowrap';
+                });
+                cell.setAttribute('style', 'width:' + cellWidth + ';height:8.5mm;padding:0;mso-cell-margin:0;mso-padding-alt:0cm 0cm 0cm 0cm;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';white-space:nowrap;font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + cellFontSize + ';line-height:1;mso-height-rule:exactly;');
             });
         });
         Array.prototype.forEach.call(table.querySelectorAll('thead'), function(header) { header.remove(); });
@@ -316,7 +324,7 @@ function readURL(input) {
             if (isEmpty) row.remove();
         });
         var rows = table.querySelectorAll('tbody tr');
-        var rowHeight = Math.min(10, 278 / Math.max(1, rows.length));
+        var rowHeight = Math.min(8.5, 278 / Math.max(1, rows.length));
         table.removeAttribute('border');
         Array.prototype.forEach.call(table.querySelectorAll('colgroup'), function(colgroup) { colgroup.remove(); });
         table.setAttribute('border', '0');
