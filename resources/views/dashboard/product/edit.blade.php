@@ -121,6 +121,11 @@
         margin-top: 0 !important;
         margin-bottom: 0 !important;
         vertical-align: middle;
+        display: inline-flex;
+        align-items: center;
+        position: relative;
+        top: 0 !important;
+        transform: none !important;
     }
     #hanzi_copy_type { width: 88px; min-width: 88px; padding: 4px 6px; }
     #hanzi_copy_column { width: 210px; min-width: 210px; padding: 4px 6px; }

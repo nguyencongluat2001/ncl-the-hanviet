@@ -329,17 +329,31 @@ function readURL(input) {
             return;
         }
 
-        var copiedText = lines.join('\n');
+        var copiedText = lines.map(function(line) {
+            return copyBoth ? line.replace(/\t/g, ' ') : line;
+        }).join('\n');
+        var copiedHtml = copyBoth ? '<div>' + lines.map(function(line) {
+            return '<p style="margin:0">' + line.split('\t').map(function(value, index) {
+                var escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                var isHanzi = index % 2 === 0;
+                return '<span style="font-size:' + (isHanzi ? '16px' : '11px') + '">' + escaped + '</span>';
+            }).join(' ') + '</p>';
+        }).join('') + '</div>' : '';
         var successMessage = copyAllColumns
             ? (copyAllWithHanviet
                 ? 'Đã sao chép tất cả cột Chữ Hán và Hán Việt, giữ nguyên hàng và ô trống.'
                 : 'Đã sao chép tất cả cột Chữ Hán, giữ nguyên hàng và ô trống.')
             : 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
         function fallbackCopy() {
-            var input = document.createElement('textarea');
+            var input = document.createElement(copyBoth ? 'div' : 'textarea');
             var modal = document.querySelector('.product-edit-dialog');
-            input.value = copiedText;
-            input.setAttribute('readonly', '');
+            if (copyBoth) {
+                input.contentEditable = 'true';
+                input.innerHTML = copiedHtml;
+            } else {
+                input.value = copiedText;
+                input.setAttribute('readonly', '');
+            }
             input.setAttribute('aria-hidden', 'true');
             input.style.position = 'fixed';
             input.style.top = '0';
@@ -351,8 +365,16 @@ function readURL(input) {
             // Keep the temporary selection inside the modal so its focus trap allows copying.
             (modal || document.body).appendChild(input);
             input.focus();
-            input.select();
-            input.setSelectionRange(0, input.value.length);
+            if (copyBoth) {
+                var range = document.createRange();
+                range.selectNodeContents(input);
+                var selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+            } else {
+                input.select();
+                input.setSelectionRange(0, input.value.length);
+            }
             var copied = false;
             try { copied = document.execCommand('copy'); } catch (error) {}
             input.remove();
@@ -360,7 +382,20 @@ function readURL(input) {
         }
 
         // Gọi API đồng bộ ngay trong click để giữ user activation trên desktop/iOS.
-        if (navigator.clipboard && window.isSecureContext) {
+        if (copyBoth && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem && window.isSecureContext) {
+            var clipboardPayload = new ClipboardItem({
+                'text/plain': new Blob([copiedText], { type: 'text/plain' }),
+                'text/html': new Blob([copiedHtml], { type: 'text/html' })
+            });
+            navigator.clipboard.write([clipboardPayload]).then(function() {
+                Swal.fire('Đã sao chép', successMessage, 'success');
+            }).catch(function() {
+                if (fallbackCopy()) Swal.fire('Đã sao chép', successMessage, 'success');
+                else Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
+            });
+            return;
+        }
+        if (!copyBoth && navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(copiedText).then(function() {
                 Swal.fire('Đã sao chép', successMessage, 'success');
             }).catch(function() {
