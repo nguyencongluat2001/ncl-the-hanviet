@@ -279,18 +279,12 @@ function readURL(input) {
             Swal.fire('Không tìm thấy bảng', 'Bảng cần có đủ 12 cột chữ Hán và Hán Việt.', 'warning');
             return;
         }
-        var selectedColumn = document.getElementById('hanzi_copy_column').value;
         var copyType = document.getElementById('hanzi_copy_type').value;
-        if (selectedColumn === 'all_hanzi') copyType = 'hanzi';
-        if (selectedColumn === 'all') copyType = 'both';
-        var section = Number(selectedColumn);
         var selectedIndexes = [];
         for (var sourceColumn = 0; sourceColumn < 12; sourceColumn++) {
             var isHanziColumn = sourceColumn % 2 === 0;
-            var belongsToSection = 6 - Math.floor(sourceColumn / 2) === section;
             var selectedType = copyType === 'both' || (copyType === 'hanzi' && isHanziColumn) || (copyType === 'hanviet' && !isHanziColumn);
-            var selectedSection = selectedColumn === 'all' || selectedColumn === 'all_hanzi' || belongsToSection;
-            if (selectedType && selectedSection) selectedIndexes.push(sourceColumn);
+            if (selectedType) selectedIndexes.push(sourceColumn);
         }
         if (!selectedIndexes.length) {
             Swal.fire('Không có cột để xuất', 'Không tìm thấy cột phù hợp với lựa chọn hiện tại.', 'warning');
@@ -360,8 +354,6 @@ function readURL(input) {
         var copyAllWithHanviet = selectedColumn === 'all';
         var copyAllColumns = copyAllHanzi || copyAllWithHanviet;
         var copyType = document.getElementById('hanzi_copy_type').value;
-        if (copyAllHanzi) copyType = 'hanzi';
-        if (copyAllWithHanviet) copyType = 'both';
         var copyBoth = copyType === 'both';
         var headingLabels = copyBoth ? ['Chữ Hán', 'Hán việt'] : [copyType === 'hanviet' ? 'Hán việt' : 'Chữ Hán'];
         var headingLabel = headingLabels.join(' và ');
@@ -437,9 +429,9 @@ function readURL(input) {
             return '<p style="margin:0 0 8px 0;line-height:1.8">' + pairs.join('') + '</p>';
         }).join('') + '</div>' : '';
         var successMessage = copyAllColumns
-            ? (copyAllWithHanviet
+            ? (copyType === 'both'
                 ? 'Đã sao chép tất cả cột Chữ Hán và Hán Việt, giữ nguyên hàng và ô trống.'
-                : 'Đã sao chép tất cả cột Chữ Hán, giữ nguyên hàng và ô trống.')
+                : 'Đã sao chép tất cả cột ' + headingLabel + ', giữ nguyên hàng và ô trống.')
             : 'Đã sao chép ' + lines.length + ' dòng ' + headingLabel + ' ở cột ' + section + '.';
         function fallbackCopy() {
             var input = document.createElement(copyBoth ? 'div' : 'textarea');
