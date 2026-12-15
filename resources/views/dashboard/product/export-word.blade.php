@@ -13,7 +13,7 @@
         .product-word-decision table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
         .product-word-decision thead { display: none !important; }
         .product-word-decision th, .product-word-decision td { min-width: 0 !important; overflow-wrap: anywhere; vertical-align: middle; }
-        .product-word-decision tbody td:nth-child(odd) { width: 5% !important; font-family: 'AR PL UKai TW', serif !important; font-size: 22pt !important; line-height: 1 !important; text-align: center !important; }
+        .product-word-decision tbody td:nth-child(odd) { width: 5% !important; font-family: 'AR PL UKai TW' !important; font-size: 22pt !important; line-height: 1 !important; text-align: center !important; }
         .product-word-decision tbody td:nth-child(even) { width: 11.667% !important; font-family: Arial, sans-serif !important; font-size: 11pt !important; line-height: 1 !important; text-align: left !important; white-space: nowrap; }
         .product-word-decision p { margin-top: 0; margin-bottom: 0; }
     </style>
