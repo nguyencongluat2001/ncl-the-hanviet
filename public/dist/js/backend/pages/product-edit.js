@@ -502,7 +502,9 @@ function readURL(input) {
                     left = Math.max(8, Math.min(left, viewportWidth - suggestionBox.offsetWidth - 8));
                     var cellTop = mobileSuggestions ? cellRect.top : frameRect.top + cellRect.top;
                     var cellBottom = mobileSuggestions ? cellRect.bottom : frameRect.top + cellRect.bottom;
-                    var top = cellBottom + 4;
+                    // Place the popup right against its source cell so the pointer
+                    // does not cross the next translation cell on its way to a choice.
+                    var top = cellBottom - 2;
                     if (top + suggestionBox.offsetHeight > viewportHeight - 8) {
                         top = cellTop - suggestionBox.offsetHeight - 4;
                     }
