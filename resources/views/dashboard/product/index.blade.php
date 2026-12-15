@@ -26,6 +26,7 @@
                             <div class="col-md-3 product-toolbar-actions">
                             <button class="btn btn-success shadow-sm" id="btn_add" type="button"data-toggle="tooltip"
                             data-original-title="Thêm bài viết"><i class="fas fa-plus"></i></button>
+                            <button class="btn btn-outline-primary shadow-sm" id="btn_export_product_word" type="submit" formaction="{{ url('/system/product/export-word') }}" formmethod="GET" title="Xuất tất cả bài viết theo bộ lọc ra Word"><i class="fas fa-file-word"></i> Xuất Word</button>
                             </div>
                                 <div class="col-md-2 product-toolbar-category">
                                     <select class="form-control input-sm chzn-select" name="category"
@@ -96,6 +97,7 @@
     .product-toolbar { display: flex; align-items: center; gap: 8px; margin: 0; text-align: initial; }
     .product-toolbar-actions { flex: 0 0 auto; width: auto; padding: 0; display: flex; gap: 6px; }
     .product-toolbar-actions .btn { width: 38px; height: 36px; padding: 0; border-radius: 9px; }
+    .product-toolbar-actions #btn_export_product_word { width: auto; padding: 0 10px; white-space: nowrap; }
     .product-toolbar-category { flex: 0 0 190px; width: auto; padding: 0; }
     .product-toolbar-category .form-control { height: 36px; }
     .product-toolbar-search { flex: 1 1 auto; width: auto; min-width: 0; height: 36px; }
@@ -118,6 +120,7 @@
         .product-toolbar > * { min-width: 0; }
         .product-toolbar-actions { display: flex; align-items: center; gap: 3px; }
         .product-toolbar-actions .btn { width: 30px; height: 30px; min-height: 30px; align-self: center; padding: 0; font-size: 11px; line-height: 28px; border-radius: 7px; }
+        .product-toolbar-actions #btn_export_product_word { width: auto; padding: 0 7px; font-size: 10px; }
         .product-toolbar-category { flex: 0 0 92px; width: 92px; min-width: 0; }
         .product-toolbar-category .form-control,
         .product-toolbar-category .chosen-container,

@@ -171,6 +171,29 @@ class ProductController extends Controller
         return view("dashboard.product.loadlist", $data)->render();
     }
 
+    public function exportWord(Request $request)
+    {
+        $filters = [
+            'search' => trim((string) $request->input('search', '')),
+            'category' => trim((string) $request->input('category', '')),
+            'sort' => 'created_at',
+            'sortType' => 0,
+            'limit' => 0,
+        ];
+        if ($filters['category'] === '') {
+            unset($filters['category']);
+        }
+
+        // Match the product list filters and ordering, but fetch every result
+        // instead of applying the screen's pagination limit.
+        $products = $this->ProductService->filter($filters);
+
+        return response()
+            ->view('dashboard.product.export-word', compact('products', 'filters'))
+            ->header('Content-Type', 'application/msword; charset=UTF-8')
+            ->header('Content-Disposition', 'attachment; filename="danh-sach-bai-viet.doc"');
+    }
+
     private function canDeleteProducts(): bool
     {
         $userId = $_SESSION['id'] ?? null;
