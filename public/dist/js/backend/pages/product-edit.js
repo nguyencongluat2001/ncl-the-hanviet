@@ -297,6 +297,8 @@ function readURL(input) {
             return;
         }
         var columnWidth = (100 / selectedIndexes.length).toFixed(3) + '%';
+        var columnPixelWidth = Math.round(756 / selectedIndexes.length);
+        var hanziOnlyExport = copyType === 'hanzi';
         Array.prototype.forEach.call(table.rows, function(row) {
             Array.prototype.forEach.call(Array.prototype.slice.call(row.cells), function(cell, index) {
                 if (selectedIndexes.indexOf(index) === -1) {
@@ -305,7 +307,7 @@ function readURL(input) {
                 }
                 var hanziCell = index % 2 === 0;
                 cell.removeAttribute('border');
-                cell.setAttribute('style', 'width:' + columnWidth + ';height:14mm;padding:2px 1px;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? '26pt' : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
+                cell.setAttribute('style', 'width:' + columnWidth + ';height:14mm;padding:2px 1px;border:none;mso-border-alt:none;mso-border-top-alt:none;mso-border-right-alt:none;mso-border-bottom-alt:none;mso-border-left-alt:none;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? (hanziOnlyExport ? '22pt' : '26pt') : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
             });
         });
         Array.prototype.forEach.call(table.querySelectorAll('thead'), function(header) { header.remove(); });
@@ -321,15 +323,18 @@ function readURL(input) {
         var rows = table.querySelectorAll('tbody tr');
         var rowHeight = Math.max(8, 278 / Math.max(1, rows.length));
         table.removeAttribute('border');
+        Array.prototype.forEach.call(table.querySelectorAll('colgroup'), function(colgroup) { colgroup.remove(); });
         table.setAttribute('border', '0');
         table.setAttribute('frame', 'void');
         table.setAttribute('rules', 'none');
+        table.setAttribute('width', '756');
         table.setAttribute('cellspacing', '0');
         table.setAttribute('cellpadding', '0');
-        table.setAttribute('style', 'width:100%;height:278mm;border:none;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;mso-border-alt:none;');
+        table.setAttribute('style', 'width:20cm;height:278mm;border:none;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;mso-width-alt:11339;mso-border-alt:none;');
         Array.prototype.forEach.call(rows, function(row) {
             row.setAttribute('style', 'height:' + rowHeight + 'mm;mso-height-rule:exactly;');
             Array.prototype.forEach.call(row.cells, function(cell) {
+                cell.setAttribute('width', String(columnPixelWidth));
                 cell.style.height = rowHeight + 'mm';
             });
         });
