@@ -38,6 +38,7 @@
                     <div class="product-edit-actions-top">
                         <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Syn từ mới</button>
                         <button id="btn_fill_hanzi" class="btn btn-primary btn-sm" type="button" style="background: #2e4aff;color: #ffffff;" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button>
+                        <button id="btn_export_product_word" class="btn btn-outline-primary btn-sm" type="button" onclick="exportProductWordDocument()">Xuất Word</button>
                         <div class="hanzi-copy-actions">
                             <select id="hanzi_copy_type" class="form-control form-control-sm" aria-label="Chọn loại chữ để sao chép">
                                 <option value="hanzi">Chữ Hán</option>

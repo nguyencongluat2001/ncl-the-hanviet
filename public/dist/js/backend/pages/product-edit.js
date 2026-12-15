@@ -264,6 +264,57 @@ function readURL(input) {
         });
     };
 
+    window.exportProductWordDocument = function() {
+        var editor = CKEDITOR.instances.decision;
+        var sourceHtml = editor && editor.getData();
+        if (!sourceHtml) {
+            Swal.fire('Không có nội dung', 'Chưa có bảng để xuất Word.', 'info');
+            return;
+        }
+        var parsed = new DOMParser().parseFromString(sourceHtml, 'text/html');
+        var table = Array.prototype.find.call(parsed.querySelectorAll('table'), function(candidate) {
+            return candidate.rows.length && candidate.rows[0].cells.length === 12;
+        });
+        if (!table) {
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có đủ 12 cột chữ Hán và Hán Việt.', 'warning');
+            return;
+        }
+        Array.prototype.forEach.call(table.querySelectorAll('thead'), function(header) { header.remove(); });
+        Array.prototype.forEach.call(table.rows, function(row) {
+            if (row.cells.length && row.cells[0].tagName.toLowerCase() === 'th') row.remove();
+        });
+        Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+            var isEmpty = Array.prototype.every.call(row.cells, function(cell) {
+                return !cell.textContent.replace(/[\s\u00a0\u200b\ufeff]/g, '');
+            });
+            if (isEmpty) row.remove();
+        });
+        var rows = table.querySelectorAll('tbody tr');
+        var rowHeight = Math.max(8, 278 / Math.max(1, rows.length));
+        table.removeAttribute('border');
+        table.setAttribute('style', 'width:100%;height:278mm;border:0;border-collapse:collapse;table-layout:fixed;mso-table-layout-alt:fixed;');
+        Array.prototype.forEach.call(rows, function(row) {
+            row.setAttribute('style', 'height:' + rowHeight + 'mm;mso-height-rule:exactly;');
+            Array.prototype.forEach.call(row.cells, function(cell, index) {
+                var hanziCell = index % 2 === 0;
+                cell.removeAttribute('border');
+                cell.setAttribute('style', 'width:8.333%;height:' + rowHeight + 'mm;padding:2px 1px;border:0;vertical-align:middle;text-align:' + (hanziCell ? 'center' : 'left') + ';font-family:' + (hanziCell ? "'AR PL UKai TW', serif" : 'Arial, sans-serif') + ';font-size:' + (hanziCell ? '26pt' : '8pt') + ';line-height:1.15;mso-height-rule:exactly;');
+            });
+        });
+        var productName = (document.getElementById('name') && document.getElementById('name').value || 'bang-chu-han').trim();
+        var safeName = productName.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-');
+        var wordHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:0.5cm;mso-page-orientation:portrait}div.Section1{page:Section1}table{width:100%;border-collapse:collapse}tr{page-break-inside:avoid}</style></head><body><div class="Section1">' + table.outerHTML + '</div></body></html>';
+        var file = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+        var downloadUrl = URL.createObjectURL(file);
+        var downloadLink = document.createElement('a');
+        downloadLink.href = downloadUrl;
+        downloadLink.download = safeName + '.doc';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        window.setTimeout(function() { URL.revokeObjectURL(downloadUrl); }, 1000);
+    };
+
     window.copyHanziColumn = function() {
         var editor = CKEDITOR.instances.decision;
         var selectedColumn = document.getElementById('hanzi_copy_column').value;
