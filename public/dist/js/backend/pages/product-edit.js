@@ -338,18 +338,9 @@ function readURL(input) {
                 cell.style.height = rowHeight + 'mm';
             });
         });
-        var wordContent = table.outerHTML;
-        if (hanziOnlyExport) {
-            wordContent = Array.prototype.map.call(rows, function(row) {
-                var characters = Array.prototype.map.call(row.cells, function(cell) {
-                    return cell.textContent.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                });
-                return '<p style="margin:0;height:' + rowHeight + 'mm;line-height:' + rowHeight + 'mm;mso-line-height-rule:exactly;white-space:nowrap;font-family:\'AR PL UKai TW\',serif;font-size:22pt">' + characters.join('\u3000\u3000\u3000\u3000') + '</p>';
-            }).join('');
-        }
         var productName = (document.getElementById('name') && document.getElementById('name').value || 'bang-chu-han').trim();
         var safeName = productName.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-');
-        var wordHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:0.5cm;mso-page-orientation:portrait}div.Section1{page:Section1}table{width:100%;border-collapse:collapse}tr{page-break-inside:avoid}</style></head><body><div class="Section1">' + wordContent + '</div></body></html>';
+        var wordHtml = '<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:0.5cm;mso-page-orientation:portrait}div.Section1{page:Section1}table{width:100%;border-collapse:collapse}tr{page-break-inside:avoid}</style></head><body><div class="Section1">' + table.outerHTML + '</div></body></html>';
         var file = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
         var downloadUrl = URL.createObjectURL(file);
         var downloadLink = document.createElement('a');
