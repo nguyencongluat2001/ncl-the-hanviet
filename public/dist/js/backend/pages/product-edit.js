@@ -553,6 +553,18 @@ function readURL(input) {
                     suggestionBox.style.display = 'none';
                     suggestionBox.innerHTML = '';
                 }
+                var closeSuggestionsButton = document.createElement('button');
+                closeSuggestionsButton.type = 'button';
+                closeSuggestionsButton.setAttribute('aria-label', 'Đóng gợi ý');
+                closeSuggestionsButton.setAttribute('title', 'Đóng gợi ý');
+                closeSuggestionsButton.textContent = '×';
+                closeSuggestionsButton.style.cssText = 'position:sticky;top:0;z-index:1;float:right;width:26px;height:26px;margin:0 0 -26px 0;padding:0;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font:22px/24px Arial,sans-serif;text-align:center;cursor:pointer';
+                closeSuggestionsButton.addEventListener('click', function(clickEvent) {
+                    clickEvent.preventDefault();
+                    clickEvent.stopPropagation();
+                    suggestionState.requestId++;
+                    hideWordSuggestions();
+                });
                 var editorModal = editor.container && editor.container.$.closest('.modal');
                 if (editorModal) {
                     var viewportMeta = document.querySelector('meta[name="viewport"]');
@@ -618,6 +630,7 @@ function readURL(input) {
                     // thay danh sách cũ thay vì nối thêm một bản sao mỗi lần.
                     suggestionBox.innerHTML = '';
                     suggestionBox.style.display = 'block';
+                    suggestionBox.appendChild(closeSuggestionsButton);
                     matches.forEach(function(item) {
                         var option = document.createElement('button');
                         option.type = 'button';
