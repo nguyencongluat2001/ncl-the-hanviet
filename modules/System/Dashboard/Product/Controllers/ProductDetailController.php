@@ -232,6 +232,14 @@ class ProductDetailController extends Controller
             'image' => ['nullable', 'image', 'max:5120'],
         ]);
 
+        foreach (['name_han_viet', 'name_quan_hoa'] as $readingField) {
+            if (!empty($validated[$readingField])) {
+                $firstCharacter = mb_substr($validated[$readingField], 0, 1, 'UTF-8');
+                $validated[$readingField] = mb_strtoupper($firstCharacter, 'UTF-8')
+                    . mb_substr($validated[$readingField], 1, null, 'UTF-8');
+            }
+        }
+
         $oldImage = null;
         if (!empty($validated['id'])) {
             $oldImage = $this->detailService->where('product_id', $validated['product_id'])->where('id', $validated['id'])->value('image');

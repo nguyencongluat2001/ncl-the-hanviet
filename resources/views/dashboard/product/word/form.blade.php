@@ -55,6 +55,23 @@
     </div>
 </div>
 <script>
+    ['word_name_quan_hoa', 'word_name_han_viet'].forEach(function (id) {
+        var input = document.getElementById(id);
+        function capitalizeFirstCharacter() {
+            var value = input.value;
+            if (!value) return;
+            var firstCharacter = Array.from(value)[0];
+            var uppercase = firstCharacter.toLocaleUpperCase('vi');
+            if (uppercase === firstCharacter) return;
+            var caret = input.selectionStart;
+            input.value = uppercase + value.slice(firstCharacter.length);
+            var newCaret = caret >= firstCharacter.length ? caret + uppercase.length - firstCharacter.length : uppercase.length;
+            input.setSelectionRange(newCaret, newCaret);
+        }
+        capitalizeFirstCharacter();
+        input.addEventListener('input', capitalizeFirstCharacter);
+    });
+
     if (CKEDITOR.instances.word_decision) {
         CKEDITOR.instances.word_decision.destroy(true);
     }

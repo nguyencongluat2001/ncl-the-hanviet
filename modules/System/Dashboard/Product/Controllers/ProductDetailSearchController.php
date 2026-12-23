@@ -30,7 +30,7 @@ class ProductDetailSearchController extends Controller
             ->orderBy('sort_order')
             ->orderBy('created_at')
             ->orderBy('id')
-            ->paginate(25)
+            ->paginate(100)
             ->withQueryString();
 
         return view('dashboard.UrlSearch.words', compact('details', 'searchBy', 'search'));
