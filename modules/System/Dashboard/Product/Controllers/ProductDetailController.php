@@ -215,7 +215,9 @@ class ProductDetailController extends Controller
             $detail = $this->detailService->where('product_id', $product->id)->where('id', $request->input('id'))->firstOrFail();
         }
         $returnToAll = $request->boolean('return_to_all');
-        return view('dashboard.product.word.form', compact('product', 'detail', 'returnToAll'));
+        $currentEmail = auth()->user()?->email ?: ($_SESSION['email'] ?? '');
+        $canDeleteWord = strcasecmp($currentEmail, 'nguyencongluat092001@gmail.com') === 0;
+        return view('dashboard.product.word.form', compact('product', 'detail', 'returnToAll', 'canDeleteWord'));
     }
 
     public function save(Request $request)
@@ -263,6 +265,11 @@ class ProductDetailController extends Controller
 
     public function delete(Request $request)
     {
+        $currentEmail = auth()->user()?->email ?: ($_SESSION['email'] ?? '');
+        if (strcasecmp($currentEmail, 'nguyencongluat092001@gmail.com') !== 0) {
+            return response()->json(['message' => 'Tài khoản này không có quyền xóa chữ.'], 403);
+        }
+
         $validated = $request->validate([
             'product_id' => ['required', 'uuid', 'exists:product,id'],
             'id' => ['required', 'uuid'],

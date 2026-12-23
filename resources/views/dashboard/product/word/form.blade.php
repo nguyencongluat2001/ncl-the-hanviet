@@ -26,7 +26,7 @@
                         <label for="word_name_han_viet">Hán Việt</label>
                         <input class="form-control" id="word_name_han_viet" name="name_han_viet" required value="{{ $detail->name_han_viet ?? '' }}">
                     </div>
-                    @if($detail)
+                    @if($detail && $canDeleteWord)
                         <div class="col-md-6 form-group mb-3">
                             <label for="word_occurrence_count">Số lần xuất hiện</label>
                             <input class="form-control" id="word_occurrence_count" value="{{ number_format($detail->occurrence_count ?? 0) }}" readonly>
@@ -63,13 +63,10 @@
             var firstCharacter = Array.from(value)[0];
             var uppercase = firstCharacter.toLocaleUpperCase('vi');
             if (uppercase === firstCharacter) return;
-            var caret = input.selectionStart;
             input.value = uppercase + value.slice(firstCharacter.length);
-            var newCaret = caret >= firstCharacter.length ? caret + uppercase.length - firstCharacter.length : uppercase.length;
-            input.setSelectionRange(newCaret, newCaret);
         }
         capitalizeFirstCharacter();
-        input.addEventListener('input', capitalizeFirstCharacter);
+        input.addEventListener('blur', capitalizeFirstCharacter);
     });
 
     if (CKEDITOR.instances.word_decision) {
