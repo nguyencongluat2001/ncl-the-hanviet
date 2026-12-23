@@ -127,6 +127,8 @@
             if (!grid) return;
             grid.replaceChildren();
             lessons.forEach(lesson => {
+                const wordCount = lesson.words[mode].length;
+                if (!wordCount) return;
                 const progress = progressFor(lesson);
                 const card = document.createElement('button');
                 card.type = 'button';
@@ -136,9 +138,9 @@
                 title.textContent = lesson.title;
                 const detail = document.createElement('span');
                 if (!progress.unlocked) detail.textContent = `🔒 Hoàn thành ${lessons[lesson.number - 2].title} để mở khóa`;
-                else if (progress.passed) detail.textContent = `Đã đạt ${lesson.words.length}/${lesson.words.length} · Thi ${progress.attempt_count} lần`;
-                else if (progress.attempt_count) detail.textContent = `Điểm cao nhất ${progress.best_score}/${lesson.words.length} · Có thể thi lại`;
-                else detail.textContent = `${lesson.words.length} chữ · Chưa thi`;
+                else if (progress.passed) detail.textContent = `Đã đạt ${wordCount}/${wordCount} · Thi ${progress.attempt_count} lần`;
+                else if (progress.attempt_count) detail.textContent = `Điểm cao nhất ${progress.best_score}/${wordCount} · Có thể thi lại`;
+                else detail.textContent = `${wordCount} chữ · Chưa thi`;
                 card.append(title, detail);
                 if (progress.unlocked) card.addEventListener('click', () => startLesson(lesson));
                 grid.appendChild(card);
@@ -161,9 +163,9 @@
             selectedLesson = lesson;
             selectedAnswers = {};
             submittedResult = null;
-            choicesByQuestion = lesson.words.map(word => {
+            const allReadings = [...new Set(lessons.flatMap(item => item.words[mode].map(readingFor)).filter(Boolean))];
+            choicesByQuestion = lesson.words[mode].map(word => {
                 const correct = readingFor(word);
-                const allReadings = [...new Set(lessons.flatMap(item => item.words.map(readingFor)).filter(Boolean))];
                 return shuffled([correct, ...shuffled(allReadings.filter(reading => reading !== correct)).slice(0, 3)]);
             });
             document.getElementById('lessonPicker').hidden = true;
@@ -176,7 +178,7 @@
         }
 
         function renderExam() {
-            const words = selectedLesson.words;
+            const words = selectedLesson.words[mode];
             document.getElementById('quizHeading').textContent = `${selectedLesson.title} · ${words.length} câu`;
             const answered = Object.keys(selectedAnswers).length;
             document.getElementById('quizAnswered').textContent = `Đã chọn ${answered}/${words.length}`;
@@ -261,7 +263,7 @@
             progress.passed = progress.passed || result.passed;
             if (result.passed) {
                 const nextLesson = lessons.find(lesson => lesson.number === selectedLesson.number + 1);
-                if (nextLesson) nextLesson.progress[mode].unlocked = true;
+                if (nextLesson && nextLesson.words[mode].length) nextLesson.progress[mode].unlocked = true;
             }
         }
 
@@ -272,7 +274,8 @@
             renderLessons();
         });
         document.getElementById('examSubmit').addEventListener('click', async () => {
-            const total = selectedLesson.words.length;
+            const words = selectedLesson.words[mode];
+            const total = words.length;
             if (Object.keys(selectedAnswers).length !== total) {
                 document.getElementById('examAnswered').textContent = `Hãy trả lời đủ ${total} câu trước khi nộp bài.`;
                 return;
@@ -292,7 +295,7 @@
                     body: JSON.stringify({
                         study_lesson_id: selectedLesson.id,
                         mode,
-                        answers: selectedLesson.words.map(word => ({ word_id: word.id, reading: selectedAnswers[word.id] })),
+                        answers: words.map(word => ({ word_id: word.id, reading: selectedAnswers[word.id] })),
                     }),
                 });
                 const result = await response.json();

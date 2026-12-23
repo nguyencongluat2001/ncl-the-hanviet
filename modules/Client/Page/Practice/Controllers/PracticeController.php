@@ -9,61 +9,77 @@ use Modules\System\Dashboard\Product\Models\ProductDetailModel;
 
 class PracticeController extends Controller
 {
+    private const MODES = ['han_viet' => 'name_han_viet', 'quan_hoa' => 'name_quan_hoa'];
+
     public function index()
     {
-        $words = ProductDetailModel::query()
-            ->whereNotNull('name_chu_han')
-            ->where('name_chu_han', '<>', '')
-            ->whereNotNull('name_han_viet')
-            ->where('name_han_viet', '<>', '')
-            ->whereNotNull('name_quan_hoa')
-            ->where('name_quan_hoa', '<>', '')
-            ->select(['id', 'name_chu_han', 'name_han_viet', 'name_quan_hoa', 'occurrence_count'])
-            ->orderByDesc('occurrence_count')
-            ->orderBy('name_chu_han')
-            ->get();
+        $wordsByMode = [];
+        $idsByMode = [];
+        foreach (self::MODES as $mode => $field) {
+            $wordsByMode[$mode] = ProductDetailModel::query()
+                ->whereNotNull('name_chu_han')->where('name_chu_han', '<>', '')
+                ->whereNotNull($field)->where($field, '<>', '')
+                ->select(['id', 'name_chu_han', 'name_han_viet', 'name_quan_hoa', 'occurrence_count'])
+                ->orderByDesc('occurrence_count')
+                ->orderBy('name_chu_han')
+                ->get();
+            $idsByMode[$mode] = $wordsByMode[$mode]->pluck('id')->all();
+        }
 
-        $currentIds = $words->pluck('id')->all();
-        $storedIds = DB::table('study_lesson_words')
-            ->join('study_lessons', 'study_lessons.id', '=', 'study_lesson_words.study_lesson_id')
-            ->orderBy('study_lessons.lesson_number')
-            ->orderBy('study_lesson_words.position')
-            ->pluck('study_lesson_words.product_detail_id')
-            ->all();
+        $needsSync = false;
+        foreach (self::MODES as $mode => $field) {
+            $storedIds = DB::table('study_lesson_words')
+                ->join('study_lessons', 'study_lessons.id', '=', 'study_lesson_words.study_lesson_id')
+                ->where('study_lesson_words.mode', $mode)
+                ->orderBy('study_lessons.lesson_number')
+                ->orderBy('study_lesson_words.position')
+                ->pluck('study_lesson_words.product_detail_id')
+                ->all();
+            if ($storedIds !== $idsByMode[$mode]) {
+                $needsSync = true;
+                break;
+            }
+        }
 
-        $hasSubmittedAttempts = DB::table('study_attempts')->exists();
-        if ($currentIds !== $storedIds && !$hasSubmittedAttempts) {
-            DB::transaction(function () use ($words) {
-                DB::table('study_lessons')->delete();
+        if ($needsSync) {
+            DB::transaction(function () use ($wordsByMode) {
+                DB::table('study_lesson_words')->delete();
                 $now = now();
 
-                foreach ($words->chunk(20) as $index => $lessonWords) {
-                    $lessonNumber = $index + 1;
-                    $lessonId = DB::table('study_lessons')->insertGetId([
-                        'lesson_number' => $lessonNumber,
-                        'title' => 'Bài ' . $lessonNumber,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
+                foreach ($wordsByMode as $mode => $words) {
+                    foreach ($words->chunk(20) as $index => $lessonWords) {
+                        $lessonNumber = $index + 1;
+                        $lessonId = DB::table('study_lessons')->where('lesson_number', $lessonNumber)->value('id');
+                        if (!$lessonId) {
+                            $lessonId = DB::table('study_lessons')->insertGetId([
+                                'lesson_number' => $lessonNumber,
+                                'title' => 'Bài ' . $lessonNumber,
+                                'created_at' => $now,
+                                'updated_at' => $now,
+                            ]);
+                        }
 
-                    $lessonRows = $lessonWords->values()->map(fn ($word, $position) => [
-                        'study_lesson_id' => $lessonId,
-                        'product_detail_id' => $word->id,
-                        'position' => $position + 1,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ])->all();
-
-                    DB::table('study_lesson_words')->insert($lessonRows);
+                        $rows = $lessonWords->values()->map(fn ($word, $position) => [
+                            'study_lesson_id' => $lessonId,
+                            'mode' => $mode,
+                            'product_detail_id' => $word->id,
+                            'position' => $position + 1,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ])->all();
+                        DB::table('study_lesson_words')->insert($rows);
+                    }
                 }
             });
         }
 
-        $lessonWords = DB::table('study_lesson_words')
+        $assignedWords = DB::table('study_lesson_words')
             ->join('study_lessons', 'study_lessons.id', '=', 'study_lesson_words.study_lesson_id')
             ->join('product_details', 'product_details.id', '=', 'study_lesson_words.product_detail_id')
             ->select([
+                'study_lessons.id as lesson_id',
                 'study_lessons.lesson_number',
+                'study_lesson_words.mode',
                 'study_lesson_words.position',
                 'product_details.id',
                 'product_details.name_chu_han',
@@ -76,19 +92,27 @@ class PracticeController extends Controller
             ->groupBy('lesson_number');
 
         $lessons = DB::table('study_lessons')
+            ->whereIn('id', DB::table('study_lesson_words')->select('study_lesson_id')->distinct())
             ->orderBy('lesson_number')
             ->get()
-            ->map(fn ($lesson) => [
-                'id' => $lesson->id,
-                'number' => $lesson->lesson_number,
-                'title' => $lesson->title,
-                'words' => ($lessonWords[$lesson->lesson_number] ?? collect())->map(fn ($word) => [
-                    'id' => $word->id,
-                    'hanzi' => $word->name_chu_han,
-                    'han_viet' => $word->name_han_viet,
-                    'quan_hoa' => $word->name_quan_hoa,
-                ])->values(),
-            ]);
+            ->map(function ($lesson) use ($assignedWords) {
+                $rows = $assignedWords->get($lesson->lesson_number, collect());
+                $words = [];
+                foreach (self::MODES as $mode => $field) {
+                    $words[$mode] = $rows->where('mode', $mode)->map(fn ($word) => [
+                        'id' => $word->id,
+                        'hanzi' => $word->name_chu_han,
+                        'han_viet' => $word->name_han_viet,
+                        'quan_hoa' => $word->name_quan_hoa,
+                    ])->values();
+                }
+                return [
+                    'id' => $lesson->id,
+                    'number' => $lesson->lesson_number,
+                    'title' => $lesson->title,
+                    'words' => $words,
+                ];
+            });
 
         $attempts = DB::table('study_attempts')
             ->where('user_id', $this->currentUserId())
@@ -97,12 +121,14 @@ class PracticeController extends Controller
             ->groupBy(fn ($attempt) => $attempt->study_lesson_id . ':' . $attempt->mode);
 
         $progress = [];
-        foreach (['han_viet', 'quan_hoa'] as $mode) {
+        foreach (self::MODES as $mode => $field) {
             $previousPassed = true;
             foreach ($lessons as $lesson) {
+                $lessonTotal = $lesson['words'][$mode]->count();
+                if ($lessonTotal === 0) continue;
                 $lessonAttempts = $attempts->get($lesson['id'] . ':' . $mode, collect());
                 $bestScore = $lessonAttempts->max('score');
-                $passed = $lessonAttempts->contains(fn ($attempt) => (bool) $attempt->passed);
+                $passed = $lessonAttempts->contains(fn ($attempt) => (bool) $attempt->passed && (int) $attempt->total === $lessonTotal);
                 $progress[$lesson['number']][$mode] = [
                     'unlocked' => $previousPassed,
                     'passed' => $passed,
@@ -114,7 +140,7 @@ class PracticeController extends Controller
         }
 
         $lessons = $lessons->map(function ($lesson) use ($progress) {
-            $lesson['progress'] = $progress[$lesson['number']];
+            $lesson['progress'] = $progress[$lesson['number']] ?? [];
             return $lesson;
         });
 
@@ -133,10 +159,10 @@ class PracticeController extends Controller
 
         $userId = $this->currentUserId();
         abort_unless($userId, 403);
-
         $lesson = DB::table('study_lessons')->where('id', $validated['study_lesson_id'])->firstOrFail();
         $lessonRows = DB::table('study_lesson_words')
             ->where('study_lesson_id', $lesson->id)
+            ->where('mode', $validated['mode'])
             ->orderBy('position')
             ->get();
 
@@ -146,11 +172,14 @@ class PracticeController extends Controller
 
         if ($lesson->lesson_number > 1) {
             $previousLesson = DB::table('study_lessons')->where('lesson_number', $lesson->lesson_number - 1)->first();
-            $previousPassed = $previousLesson && DB::table('study_attempts')
+            $previousTotal = $previousLesson ? DB::table('study_lesson_words')
+                ->where('study_lesson_id', $previousLesson->id)->where('mode', $validated['mode'])->count() : 0;
+            $previousPassed = $previousLesson && $previousTotal > 0 && DB::table('study_attempts')
                 ->where('user_id', $userId)
                 ->where('study_lesson_id', $previousLesson->id)
                 ->where('mode', $validated['mode'])
                 ->where('passed', true)
+                ->where('total', $previousTotal)
                 ->exists();
             if (!$previousPassed) {
                 return response()->json(['message' => 'Hãy đạt điểm tuyệt đối ở bài trước để mở khóa bài này.'], 403);
@@ -164,7 +193,7 @@ class PracticeController extends Controller
         }
 
         $wordById = ProductDetailModel::query()->whereIn('id', $expectedIds)->get()->keyBy('id');
-        $readingField = $validated['mode'] === 'han_viet' ? 'name_han_viet' : 'name_quan_hoa';
+        $readingField = self::MODES[$validated['mode']];
         $answerRows = [];
         $wrongAnswers = [];
         $score = 0;
@@ -174,14 +203,12 @@ class PracticeController extends Controller
             $correctReading = $word?->{$readingField};
             $isCorrect = $answer['reading'] === $correctReading;
             if ($isCorrect) $score++;
-            else {
-                $wrongAnswers[] = [
-                    'position' => $index + 1,
-                    'hanzi' => $word?->name_chu_han,
-                    'selected' => $answer['reading'],
-                    'correct' => $correctReading,
-                ];
-            }
+            else $wrongAnswers[] = [
+                'position' => $index + 1,
+                'hanzi' => $word?->name_chu_han,
+                'selected' => $answer['reading'],
+                'correct' => $correctReading,
+            ];
 
             $answerRows[] = [
                 'product_detail_id' => $answer['word_id'],
