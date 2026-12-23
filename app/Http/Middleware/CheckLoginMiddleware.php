@@ -33,10 +33,11 @@ class CheckLoginMiddleware
                 $_SESSION['code'] = $user->id_personnel;
                 $_SESSION['color_view'] = $userInfo->color_view ?? 2;
 
-                if (in_array($user->role, ['ADMIN', 'EMPLOYEE'], true)) {
-                    $sidebarConfig = config('SidebarSystem');
-                    $_SESSION['sidebar'] = $sidebarConfig[$user->role] ?? [];
-                }
+            }
+
+            if (in_array($user->role, ['ADMIN', 'EMPLOYEE', 'CTV'], true)) {
+                $sidebarConfig = config('SidebarSystem');
+                $_SESSION['sidebar'] = $sidebarConfig[$user->role] ?? [];
             }
         }
 

@@ -21,6 +21,12 @@ return [
         'a'    => 'nav-link link-urlsearch',
         'href' => '/system/urlsearch/index',
     ],
+    'practice' => [
+        'name' => 'Luyện tập',
+        'icon' => 'fas fa-graduation-cap',
+        'a'    => 'nav-link link-practice',
+        'href' => '/system/practice/index',
+    ],
     // 'customerCare' => [
     //     'name' => 'Chăm sóc khách hàng',
     //     'icon' => 'fas fa-headset',
