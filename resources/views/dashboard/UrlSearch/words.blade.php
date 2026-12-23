@@ -19,34 +19,21 @@
                                 <button type="submit" class="btn btn-primary word-search-page-button" title="Tìm kiếm" aria-label="Tìm kiếm"><i class="fas fa-search"></i></button>
                             </form>
 
-                            <div class="table-responsive word-search-scroll">
-                                <table class="table word-search-page-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Chữ Hán</th>
-                                            <th>Quan hỏa</th>
-                                            <th>Hán Việt</th>
-                                            <th class="word-search-occurrence-column"><span class="word-search-desktop-label">Lượt xuất hiện</span><span class="word-search-mobile-label">Lượt</span></th>
-                                            <th class="word-search-actions-column">Thao Tác</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse($details as $detail)
-                                            <tr class="word-search-data-row">
-                                                <td class="word-search-hanzi" data-label="Chữ Hán">{{ $detail->name_chu_han }}</td>
-                                                <td data-label="Quan hỏa">{{ $detail->name_quan_hoa }}</td>
-                                                <td data-label="Hán Việt">{{ $detail->name_han_viet }}</td>
-                                                <td class="word-search-occurrence" data-label="Lượt xuất hiện">{{ number_format($detail->occurrence_count) }}</td>
-                                                <td class="word-search-actions" data-label="Thao Tác">
-                                                    <button type="button" class="btn btn-warning btn-sm" onclick="JS_Product.wordForm('{{ $detail->product_id }}', '{{ $detail->id }}')" title="Sửa"><i class="far fa-edit"></i></button>
-                                                    <button type="button" class="btn btn-danger btn-sm" onclick="JS_Product.deleteWord('{{ $detail->product_id }}', '{{ $detail->id }}')" title="Xóa"><i class="fas fa-trash-alt"></i></button>
-                                                </td>
-                                            </tr>
-                                        @empty
-                            <tr><td colspan="5" class="text-center py-4">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Chưa có chữ nào trong product_details.' }}</td></tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
+                            <div class="word-search-scroll">
+                                <div class="word-search-grid">
+                                    @forelse($details as $detail)
+                                        <article class="word-search-item" role="button" tabindex="0" onclick="JS_Product.wordForm('{{ $detail->product_id }}', '{{ $detail->id }}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();JS_Product.wordForm('{{ $detail->product_id }}', '{{ $detail->id }}')}">
+                                            <span class="word-search-number">{{ $details->firstItem() + $loop->index }}</span>
+                                            <span class="word-search-hanzi">{{ $detail->name_chu_han }}</span>
+                                            <div class="word-search-reading">
+                                                <strong>{{ $detail->name_quan_hoa }}</strong>
+                                                <span>{{ $detail->name_han_viet }}</span>
+                                            </div>
+                                        </article>
+                                    @empty
+                                        <div class="word-search-empty">{{ $search !== '' ? 'Không tìm thấy chữ phù hợp.' : 'Chưa có chữ nào trong product_details.' }}</div>
+                                    @endforelse
+                                </div>
                             </div>
                             {{ $details->links('pagination.product-details') }}
                         </div>
@@ -67,48 +54,35 @@
     </script>
 @endsection
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
-    .word-search-scroll { max-height: min(62vh, 680px); overflow: auto; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; }
+    .word-search-scroll { max-height: min(72vh, 760px); overflow: auto; border: 1px solid #e6e3df; border-radius: 12px; background: #fbfaf8; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; }
     .word-search-page-filter { display: grid; grid-template-columns: 145px minmax(200px, 320px) 42px; justify-content: end; gap: 8px; margin: 12px 0 18px; }
     .word-search-page-filter .form-control { height: 38px; min-width: 0; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; }
     .word-search-page-button { height: 38px; margin: 0; padding: 0; border-radius: 10px; }
-    .word-search-page-table { width: 100%; border: 0; border-radius: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-    .word-search-page-table th { padding: 12px 10px; border: 0; border-bottom: 1px solid #cbd5e1; background: #d5deea !important; color: #34445c; font-size: 12px; font-weight: 650; text-align: center !important; }
-    .word-search-page-table td { padding: 12px 10px; border: 0; border-bottom: 1px solid #dbe2ea; background: #fff; color: #263449; text-align: center !important; vertical-align: middle; overflow-wrap: anywhere; }
-    .word-search-page-table tr:last-child td { border-bottom: 0; }
-    .word-search-occurrence-column, .word-search-occurrence { width: 120px; }
-    .word-search-mobile-label { display: none; }
-    .word-search-actions-column { width: 100px; }
-    .word-search-page-table td.word-search-hanzi { font-size: 35px !important; line-height: 1.2; -webkit-user-select: text; user-select: text; }
-    .word-search-actions { white-space: nowrap; }
-    .word-search-actions .btn { min-width: 30px; padding: 5px 8px; margin: 0 2px; border-radius: 8px; }
-    .word-search-page-table { display: table; width: 100%; table-layout: fixed; margin-bottom: 0; }
-    .word-search-page-table thead th { position: sticky; top: 0; z-index: 10; }
+    .word-search-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 10px; padding: 12px; }
+    .word-search-item { display: flex; min-width: 0; min-height: 66px; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; color: #171717; cursor: pointer; transition: background .15s ease; }
+    .word-search-item:hover { background: #f1efec; }
+    .word-search-item:focus-visible { outline: 2px solid #7c8da5; outline-offset: -2px; }
+    .word-search-number { flex: 0 0 20px; color: #647080; font-size: 13px; text-align: right; }
+    .word-search-hanzi { display: grid; flex: 0 0 50px; width: 50px; height: 50px; place-items: center; border-radius: 9px; background: #ffe3c5; color: #111; font-family: 'Noto Serif TC', 'Noto Serif CJK TC', serif; font-size: 34px; font-weight: 400; line-height: 1; user-select: text; }
+    .word-search-reading { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; overflow: hidden; }
+    .word-search-reading strong { overflow: hidden; font-size: 16px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .word-search-reading span { overflow: hidden; color: #68717c; font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+    .word-search-empty { grid-column: 1 / -1; padding: 36px 12px; color: #647080; text-align: center; }
 
     @media (max-width: 575.98px) {
-        .word-search-scroll { max-height: none; overflow: visible; border: 0; border-radius: 0; scrollbar-gutter: auto; }
-        .word-search-desktop-label { display: none; }
-        .word-search-mobile-label { display: inline; }
+        .word-search-scroll { max-height: 65vh; overflow: auto; border-radius: 10px; scrollbar-gutter: auto; }
         .word-search-page-filter { grid-template-columns: 104px minmax(0, 1fr) 36px; gap: 5px; margin: 8px 0 12px; }
         .word-search-page-filter .form-control { height: 35px; padding: 6px 7px; font-size: 11px; }
         .word-search-page-button { width: 36px; height: 35px; font-size: 12px; }
-        .word-search-page-table { display: block; border: 0; border-radius: 0; }
-        .word-search-page-table thead { display: block; margin-bottom: 7px; }
-        .word-search-page-table thead tr,
-        .word-search-page-table tbody .word-search-data-row {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) 56px 42px;
-            width: 100%;
-        }
-        .word-search-page-table thead tr { overflow: hidden; border: 1px solid #e3e9f0; border-radius: 9px; background: #edf2f7; }
-        .word-search-page-table th { display: block; width: auto !important; min-width: 0; padding: 8px 2px; border: 0; border-right: 1px solid #e0e7ef; background: transparent; font-size: 9px; white-space: nowrap; overflow: hidden; }
-        .word-search-page-table th:last-child { border-right: 0; }
-        .word-search-page-table tbody { display: block; max-height: 62vh; overflow-x: hidden; overflow-y: auto; padding-bottom: 2px; }
-        .word-search-page-table tbody .word-search-data-row { display: grid; margin-bottom: 9px; overflow: hidden; border: 1px solid #e3e9f0; border-radius: 11px; background: #fff; box-shadow: 0 2px 7px rgba(30, 50, 80, .06); }
-        .word-search-page-table td { display: flex; min-width: 0; justify-content: center; align-items: center; padding: 9px 4px; border: 0; border-right: 1px solid #edf1f5; background: transparent; font-size: 13px; line-height: 1.25; }
-        .word-search-page-table td::before { content: attr(data-label); display: none; }
-        .word-search-page-table td.word-search-hanzi { font-size: 35px !important; }
-        .word-search-page-table .word-search-actions { flex-wrap: wrap; gap: 4px; border-right: 0; }
-        .word-search-page-table .word-search-actions .btn { width: 24px; height: 24px; min-width: 24px; padding: 2px; margin: 0; font-size: 10px; border-radius: 7px; }
+        .word-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 7px; }
+        .word-search-item { min-height: 58px; gap: 6px; padding: 5px 3px; }
+        .word-search-number { flex-basis: 17px; font-size: 11px; }
+        .word-search-hanzi { flex-basis: 40px; width: 40px; height: 40px; font-size: 28px; }
+        .word-search-reading strong { font-size: 13px; }
+        .word-search-reading span { font-size: 10px; }
     }
 </style>

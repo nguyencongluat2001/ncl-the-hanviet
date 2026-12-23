@@ -26,6 +26,12 @@
                         <label for="word_name_han_viet">Hán Việt</label>
                         <input class="form-control" id="word_name_han_viet" name="name_han_viet" required value="{{ $detail->name_han_viet ?? '' }}">
                     </div>
+                    @if($detail)
+                        <div class="col-md-6 form-group mb-3">
+                            <label for="word_occurrence_count">Số lần xuất hiện</label>
+                            <input class="form-control" id="word_occurrence_count" value="{{ number_format($detail->occurrence_count ?? 0) }}" readonly>
+                        </div>
+                    @endif
                     <div class="col-md-6 form-group mb-3">
                         <label for="word_image">Ảnh (chọn một ảnh)</label>
                         <input class="form-control" type="file" id="word_image" name="image" accept="image/*">
@@ -38,6 +44,9 @@
                     </div>
                 </div>
                 <div class="modal-footer px-0 pb-0">
+                    @if($detail)
+                        <button type="button" class="btn btn-outline-danger btn-sm mr-auto" onclick="JS_Product.deleteWord('{{ $product->id }}', '{{ $detail->id }}')"><i class="fas fa-trash-alt mr-1"></i>Xóa chữ</button>
+                    @endif
                     <button type="button" class="btn btn-primary btn-sm" onclick="JS_Product.saveWord()">Lưu</button>
                     <button type="button" class="btn btn-default btn-sm" @if($returnToAll) onclick="JS_Product.closeWords()" @else onclick="JS_Product.wordsList('{{ $product->id }}')" @endif>Quay lại</button>
                 </div>

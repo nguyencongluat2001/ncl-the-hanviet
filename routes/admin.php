@@ -15,6 +15,7 @@ use Modules\System\Dashboard\Users\Controllers\UserController;
 use Modules\System\Dashboard\Permision\Controllers\PermisionController;
 use Modules\System\Dashboard\Faq\Controllers\FaqController;
 use Modules\System\Dashboard\Sql\Controllers\SqlController;
+use Modules\Client\Page\Practice\Controllers\PracticeController;
 
 
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
@@ -33,6 +34,8 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
             Route::post('/updatePass', [UserController::class,'updatePass'])->name('updatePass');
         });
         Route::prefix('/system')->group(function () {
+            Route::get('/practice/index', [PracticeController::class, 'index'])->name('practice.index');
+            Route::post('/practice/submit', [PracticeController::class, 'submit'])->name('practice.submit');
             Route::get('/urlsearch/index', [ProductDetailSearchController::class, 'index']);
             Route::get('/userInfo/changePass', [UserController::class,'changePass'])->name('changePass');
             Route::post('/userInfo/updatePass', [UserController::class,'updatePass'])->name('updatePass');

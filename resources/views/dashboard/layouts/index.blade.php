@@ -90,6 +90,12 @@
                         </li>
                     @endforeach
                 @endif
+                <li class="nav-item">
+                    <a style="color:white" class="nav-link link-practice" href="{{ route('practice.index') }}">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span class="nav-link-text ms-1">Luyện tập</span>
+                    </a>
+                </li>
             </ul>
         </div>
     </aside>
