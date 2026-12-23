@@ -36,6 +36,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::prefix('/system')->group(function () {
             Route::get('/practice/index', [PracticeController::class, 'index'])->name('practice.index');
             Route::post('/practice/submit', [PracticeController::class, 'submit'])->name('practice.submit');
+            Route::post('/practice/reset', [PracticeController::class, 'resetAll'])->name('practice.reset');
             Route::get('/urlsearch/index', [ProductDetailSearchController::class, 'index']);
             Route::get('/userInfo/changePass', [UserController::class,'changePass'])->name('changePass');
             Route::post('/userInfo/updatePass', [UserController::class,'updatePass'])->name('updatePass');

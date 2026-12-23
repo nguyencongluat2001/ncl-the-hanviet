@@ -7,7 +7,10 @@
     <style>
         :root { --study-ink:#211f1b; --study-muted:#756f65; --study-line:#ded9d0; --study-gold:#e0aa35; --study-green:#496f3b; }
         .practice { width:min(920px,calc(100% - 32px)); margin:18px auto 48px; color:var(--study-ink); font-family:Arial,"Noto Sans",sans-serif; }
+        .practice-heading-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
         .practice-title { margin:0 0 6px; color:var(--study-ink); font-size:24px; font-weight:600; }
+        .practice-reset { padding:8px 12px; border:1px solid #d8b6ad; border-radius:6px; background:#fff; color:#984336; cursor:pointer; font-size:12px; font-weight:600; white-space:nowrap; }
+        .practice-reset:hover { background:#fcf2ef; }
         .practice-description { margin:0 0 20px; color:var(--study-muted); font-size:14px; }
         .practice-tabs { display:flex; gap:8px; margin-bottom:18px; border-bottom:1px solid var(--study-line); }
         .practice-tab { padding:11px 16px; border:0; border-bottom:3px solid transparent; background:transparent; color:#5d6673; cursor:pointer; font-size:14px; }
@@ -67,7 +70,10 @@
 
 @section('body')
     <section class="practice">
-        <h1 class="practice-title">Luyện tập chữ Hán</h1>
+        <div class="practice-heading-row">
+            <h1 class="practice-title">Luyện tập chữ Hán</h1>
+            <button type="button" class="practice-reset" id="resetAllExams">Reset tất cả bài thi</button>
+        </div>
         <p class="practice-description">Mỗi bài có tối đa 20 chữ, xếp theo lượt xuất hiện từ nhiều đến ít. Cần đạt toàn bộ câu đúng để mở bài tiếp theo.</p>
         <div class="practice-tabs" role="tablist" aria-label="Chọn dạng bài thi">
             <button type="button" class="practice-tab active" data-mode="han_viet" role="tab" aria-selected="true">Thi nhận biết Hán Việt</button>
@@ -268,6 +274,33 @@
         }
 
         document.querySelectorAll('.practice-tab').forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+        document.getElementById('resetAllExams').addEventListener('click', async () => {
+            const confirmation = await Swal.fire({
+                title: 'Reset tất cả bài thi?',
+                text: 'Lịch sử và đáp án đã nộp của tài khoản hiện tại sẽ bị xóa. Các bài của bạn sẽ trở về trạng thái chưa thi.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Reset tất cả',
+                cancelButtonText: 'Hủy',
+                confirmButtonColor: '#b8493b',
+            });
+            if (!confirmation.isConfirmed) return;
+            try {
+                const response = await fetch(@json(route('practice.reset')), {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.getElementById('practiceCsrf').value,
+                    },
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'Không reset được bài thi.');
+                await Swal.fire('Đã reset', `Đã xóa ${result.deleted_attempts} lượt thi.`, 'success');
+                window.location.reload();
+            } catch (error) {
+                Swal.fire('Lỗi', error.message, 'error');
+            }
+        });
         document.getElementById('quizBack').addEventListener('click', () => {
             document.getElementById('quizPanel').hidden = true;
             document.getElementById('lessonPicker').hidden = false;

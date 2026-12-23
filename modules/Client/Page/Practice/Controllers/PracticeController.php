@@ -251,6 +251,19 @@ class PracticeController extends Controller
         ]);
     }
 
+    public function resetAll(Request $request)
+    {
+        $userId = $this->currentUserId($request);
+        if (!$userId) {
+            return response()->json(['message' => 'Không xác định được tài khoản đăng nhập. Hãy đăng nhập lại rồi thử lại.'], 401);
+        }
+
+        $deletedAttempts = DB::table('study_attempts')->where('user_id', $userId)->count();
+        DB::table('study_attempts')->where('user_id', $userId)->delete();
+
+        return response()->json(['success' => true, 'deleted_attempts' => $deletedAttempts]);
+    }
+
     private function currentUserId(Request $request)
     {
         return $request->user()?->getAuthIdentifier()
