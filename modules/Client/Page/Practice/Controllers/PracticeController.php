@@ -4,6 +4,7 @@ namespace Modules\Client\Page\Practice\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\System\Dashboard\Product\Models\ProductDetailModel;
 
@@ -11,7 +12,7 @@ class PracticeController extends Controller
 {
     private const MODES = ['han_viet' => 'name_han_viet', 'quan_hoa' => 'name_quan_hoa'];
 
-    public function index()
+    public function index(Request $request)
     {
         $wordsByMode = [];
         $idsByMode = [];
@@ -115,7 +116,7 @@ class PracticeController extends Controller
             });
 
         $attempts = DB::table('study_attempts')
-            ->where('user_id', $this->currentUserId())
+            ->where('user_id', $this->currentUserId($request))
             ->orderByDesc('submitted_at')
             ->get()
             ->groupBy(fn ($attempt) => $attempt->study_lesson_id . ':' . $attempt->mode);
@@ -157,8 +158,10 @@ class PracticeController extends Controller
             'answers.*.reading' => ['required', 'string', 'max:255'],
         ]);
 
-        $userId = $this->currentUserId();
-        abort_unless($userId, 403);
+        $userId = $this->currentUserId($request);
+        if (!$userId) {
+            return response()->json(['message' => 'Không xác định được tài khoản đăng nhập. Hãy đăng nhập lại rồi nộp bài.'], 401);
+        }
         $lesson = DB::table('study_lessons')->where('id', $validated['study_lesson_id'])->firstOrFail();
         $lessonRows = DB::table('study_lesson_words')
             ->where('study_lesson_id', $lesson->id)
@@ -248,8 +251,10 @@ class PracticeController extends Controller
         ]);
     }
 
-    private function currentUserId()
+    private function currentUserId(Request $request)
     {
-        return auth()->id() ?: ($_SESSION['id'] ?? null);
+        return $request->user()?->getAuthIdentifier()
+            ?: Auth::id()
+            ?: ($_SESSION['id'] ?? $_SESSION['user_id'] ?? session('id') ?? session('user_id'));
     }
 }
