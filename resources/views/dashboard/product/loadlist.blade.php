@@ -13,6 +13,7 @@ use Modules\System\Dashboard\Blog\Models\BlogImagesModel;
             <tr>
                 <td class="product-select-column" align="center"><input type="checkbox" name="chk_all_item_id"
                         onclick="checkbox_all_item_id(document.forms[0].chk_item_id);"></td>
+                <td class="product-number-column" align="center"><b>STT</b></td>
                 <!-- <td align="center"><b>Ngày thêm</b></td> -->
                 <td class="product-name-column" align="center"><b>Tên</b></td>
                 <td class="product-cover-column" align="center"><b>Ảnh đại diện</b></td>
@@ -25,6 +26,7 @@ use Modules\System\Dashboard\Blog\Models\BlogImagesModel;
                 <tr>
                     <td class="product-select-column" style="vertical-align: middle;" align="center"><input type="checkbox" name="chk_item_id"
                             value="{{ $data['id'] }}"></td>
+                    <td class="product-number-column" style="vertical-align: middle;" align="center">{{ ($datas->currentPage() - 1) * $datas->perPage() + $key + 1 }}</td>
                     <!-- <td style="width:5% ;vertical-align: middle;" align="center">{{ $data['created_at']}}</td> -->
                     <td class="product-name-column" style="white-space: inherit;vertical-align: middle;">{{ $data['name'] }}</td>
                     <td class="product-cover-column" style="vertical-align: middle;" align="center"><img src="{{url('/file-image-client/product/')}}/{{ !empty($data['image'])?$data['image']:'' }}" alt="Ảnh đại diện {{ $data['name'] }}" class="product-cover-thumbnail"></td>
@@ -54,7 +56,7 @@ use Modules\System\Dashboard\Blog\Models\BlogImagesModel;
     <div style="width:100%" class="row">
     <tfoot>
         <tr>
-            <td colspan="4">
+            <td colspan="5">
                 {{$datas->links('pagination.phantrang')}}
             </td>
         </tr>
@@ -64,6 +66,7 @@ use Modules\System\Dashboard\Blog\Models\BlogImagesModel;
 <style>
     #table-data { width: 100%; table-layout: fixed; }
     #table-data .product-select-column { width: 5%; }
+    #table-data .product-number-column { width: 5%; }
     #table-data .product-name-column { width: 15%; }
     #table-data .product-cover-column { width: 70%; }
     #table-data .product-actions-column { width: 10%; }
@@ -74,6 +77,7 @@ use Modules\System\Dashboard\Blog\Models\BlogImagesModel;
     #table-data .product-row-action:hover { background: #e2e8f0; }
     @media (max-width: 575.98px) {
         #table-data .product-select-column { width: 8%; }
+        #table-data .product-number-column { width: 8%; }
         #table-data .product-name-column { width: 22%; overflow-wrap: anywhere; }
         #table-data .product-cover-column { width: 50%; }
         #table-data .product-actions-column { width: 20%; min-width: 72px; }

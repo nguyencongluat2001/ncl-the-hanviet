@@ -23,3 +23,8 @@ run:
 
 cache:
 	docker compose exec hanviet_system_php php artisan cache:clear && docker compose exec hanviet_system_php php artisan config:clear && docker compose exec hanviet_system_php php artisan config:cache
+
+
+
+dọn chữ hán trùng
+	//php artisan migrate --path=database/migrations/2026_12_23_000004_dedupe_product_details_by_hanzi.php --force

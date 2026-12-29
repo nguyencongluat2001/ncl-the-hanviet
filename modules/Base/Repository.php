@@ -108,7 +108,11 @@ abstract class Repository
             $arrSort = explode(',', $data['sort']);
             $sortType = $data->has('sortType') && $data['sortType'] == 1 ? 'asc' : 'desc';
             foreach($arrSort as $key => $value){
-                $entities = $entities->orderBy($value, $sortType);
+                if ($value === 'name_numeric' && $this->model->getTable() === 'product') {
+                    $entities = $entities->orderByRaw('CAST(name AS UNSIGNED) ' . strtoupper($sortType));
+                } else {
+                    $entities = $entities->orderBy($value, $sortType);
+                }
             }
         }
         $limit = $data->has('limit') ? (int) $data['limit'] : 50;

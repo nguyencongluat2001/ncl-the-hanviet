@@ -163,7 +163,9 @@ class ProductController extends Controller
         if($param['category'] == '' || $param['category'] == null){
             unset($param['category']);
         }
-        $param['sort'] = 'created_at';
+        // Product names on this screen are numeric identifiers (for example 41, 74).
+        // Cast them so descending order is numeric rather than lexicographic.
+        $param['sort'] = 'name_numeric';
         $param['sortType'] = 0;
         $objResult = $this->ProductService->filter($param);
         $data['datas']= $objResult;
