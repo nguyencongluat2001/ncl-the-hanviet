@@ -244,13 +244,25 @@ class ProductDetailController extends Controller
             $key = $normalize($detail->name_chu_han);
             if ($key !== '' && !isset($byHanzi[$key])) $byHanzi[$key] = $detail->id;
         }
+        // Một chữ Hán có thể xuất hiện ở nhiều cột/hàng trong cùng bảng.
+        // Giữ giá trị Quan Hỏa có chữ để ô trùng đang trống không xóa dữ liệu.
+        $entriesByHanzi = [];
+        foreach ($validated['entries'] as $entry) {
+            $hanzi = trim($entry['name_chu_han']);
+            if ($hanzi === '') continue;
+            $key = $normalize($hanzi);
+            $reading = trim((string) ($entry['name_quan_hoa'] ?? ''));
+            if (!isset($entriesByHanzi[$key]) || $reading !== '') {
+                $entriesByHanzi[$key] = ['name_chu_han' => $hanzi, 'name_quan_hoa' => $reading];
+            }
+        }
         $created = 0;
         $updated = 0;
-        DB::transaction(function () use ($validated, $normalize, &$byHanzi, &$created, &$updated) {
-            foreach ($validated['entries'] as $entry) {
+        DB::transaction(function () use ($validated, $entriesByHanzi, $normalize, &$byHanzi, &$created, &$updated) {
+            foreach ($entriesByHanzi as $entry) {
                 $hanzi = trim($entry['name_chu_han']);
                 $reading = trim((string) ($entry['name_quan_hoa'] ?? ''));
-                if ($hanzi === '') continue;
+                if ($hanzi === '' || $reading === '') continue;
                 if ($reading !== '') {
                     $firstCharacter = mb_substr($reading, 0, 1, 'UTF-8');
                     $reading = mb_strtoupper($firstCharacter, 'UTF-8') . mb_substr($reading, 1, null, 'UTF-8');
