@@ -551,6 +551,65 @@ function readURL(input) {
         else Swal.fire('Không sao chép được', 'Trình duyệt không cho phép truy cập clipboard.', 'error');
     };
 
+    window.fillQuanHoaFromDictionary = function() {
+        var form = document.getElementById('frmAdd');
+        var editor = CKEDITOR.instances.decision;
+        if (!form || !editor) return;
+        var tables = editor.document.$.querySelectorAll('table');
+        var targets = {};
+        Array.prototype.forEach.call(tables, function(table) {
+            if (!table.rows.length) return;
+            var pairs = [];
+            for (var column = 0; column + 1 < table.rows[0].cells.length; column += 2) {
+                var left = table.rows[0].cells[column].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                var right = table.rows[0].cells[column + 1].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                if (left === 'chữ hán' && right === 'quan hỏa') pairs.push(column);
+            }
+            if (!pairs.length) return;
+            Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+                pairs.forEach(function(column) {
+                    var hanziCell = row.cells[column];
+                    var quanHoaCell = row.cells[column + 1];
+                    if (!hanziCell || !quanHoaCell || quanHoaCell.textContent.replace(/[\s\u00a0\u200b\ufeff]/g, '')) return;
+                    var hanzi = hanziCell.textContent.trim().replace(/\s+/g, '');
+                    if (!hanzi) return;
+                    var key = hanzi.toLocaleLowerCase();
+                    if (!targets[key]) targets[key] = { hanzi: hanzi, cells: [] };
+                    targets[key].cells.push(quanHoaCell);
+                });
+            });
+        });
+        var keys = Object.keys(targets);
+        if (!keys.length) {
+            Swal.fire('Không có ô cần điền', 'Các ô Quan Hỏa đang trống cần có Chữ Hán ở ô bên cạnh.', 'info');
+            return;
+        }
+        var button = document.getElementById('btn_fill_quan_hoa');
+        button.disabled = true;
+        Promise.all(keys.map(function(key) {
+            var item = targets[key];
+            return fetch(form.dataset.quanHoaSuggestionsUrl + '?hanzi=' + encodeURIComponent(item.hanzi), { credentials: 'same-origin' })
+                .then(function(response) { return response.ok ? response.json() : []; })
+                .then(function(matches) { return { key: key, matches: Array.isArray(matches) ? matches : [] }; });
+        })).then(function(results) {
+            var filled = 0;
+            var ambiguous = 0;
+            results.forEach(function(result) {
+                if (result.matches.length > 1) { ambiguous++; return; }
+                if (!result.matches.length) return;
+                targets[result.key].cells.forEach(function(cell) {
+                    if (cell.textContent.replace(/[\s\u00a0\u200b\ufeff]/g, '')) return;
+                    cell.textContent = result.matches[0].name_quan_hoa || '';
+                    if (cell.textContent) filled++;
+                });
+            });
+            if (filled) editor.fire('change');
+            Swal.fire('Lấy dữ liệu Quan Hỏa hoàn tất', 'Đã điền ' + filled + ' ô.' + (ambiguous ? ' Bỏ qua ' + ambiguous + ' chữ có nhiều Quan Hỏa để tránh điền nhầm.' : ''), 'success');
+        }).catch(function(error) {
+            Swal.fire('Lỗi lấy dữ liệu', error.message || 'Không tải được dữ liệu Quan Hỏa.', 'error');
+        }).finally(function() { button.disabled = false; });
+    };
+
     if (CKEDITOR.instances.decision) CKEDITOR.instances.decision.destroy(true);
     CKEDITOR.replace('decision', {
         filebrowserBrowseUrl: 'filemanager/dialog.php?type=2&editor=ckeditor&fldr=',
