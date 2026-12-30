@@ -24,7 +24,7 @@
                     </div>
                     <div class="col-md-6 form-group mb-3">
                         <label for="word_name_han_viet">Hán Việt</label>
-                        <input class="form-control" id="word_name_han_viet" name="name_han_viet" required value="{{ $detail->name_han_viet ?? '' }}">
+                        <input class="form-control" id="word_name_han_viet" name="name_han_viet" value="{{ $detail->name_han_viet ?? '' }}">
                     </div>
                     @if($detail && $canDeleteWord)
                         <div class="col-md-6 form-group mb-3">

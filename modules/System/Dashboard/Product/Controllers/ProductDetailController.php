@@ -140,6 +140,27 @@ class ProductDetailController extends Controller
         return response()->json(array_values($unique));
     }
 
+    public function suggestionsByHanzi(Request $request)
+    {
+        $validated = $request->validate(['hanzi' => ['required', 'string', 'max:255']]);
+        $normalize = static fn ($value) => mb_strtolower(preg_replace('/\\s+/u', '', trim((string) $value)), 'UTF-8');
+        $needle = $normalize($validated['hanzi']);
+        $readings = ProductDetailModel::query()
+            ->whereNotNull('name_quan_hoa')->where('name_quan_hoa', '!=', '')
+            ->where('name_chu_han', 'like', '%' . trim($validated['hanzi']) . '%')
+            ->orderBy('created_at')->get(['name_chu_han', 'name_quan_hoa']);
+        $unique = [];
+        foreach ($readings as $detail) {
+            if ($normalize($detail->name_chu_han) !== $needle) continue;
+            $reading = trim((string) $detail->name_quan_hoa);
+            $key = mb_strtolower($reading, 'UTF-8');
+            if ($key === '' || isset($unique[$key])) continue;
+            $unique[$key] = ['name_chu_han' => $detail->name_chu_han, 'name_quan_hoa' => $reading];
+            if (count($unique) >= 10) break;
+        }
+        return response()->json(array_values($unique));
+    }
+
     public function syncFromProductTable(Request $request)
     {
         $validated = $request->validate([
@@ -207,6 +228,53 @@ class ProductDetailController extends Controller
         ]);
     }
 
+    public function saveQuanHoaFromProductTable(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'uuid', 'exists:product,id'],
+            'entries' => ['required', 'array', 'max:1000'],
+            'entries.*.name_chu_han' => ['required', 'string', 'max:255'],
+            'entries.*.name_quan_hoa' => ['nullable', 'string', 'max:255'],
+        ]);
+        $normalize = static fn ($value) => mb_strtolower(preg_replace('/\\s+/u', '', trim((string) $value)), 'UTF-8');
+        $existing = ProductDetailModel::query()->whereNotNull('name_chu_han')->where('name_chu_han', '!=', '')
+            ->orderBy('created_at')->orderBy('id')->get(['id', 'name_chu_han']);
+        $byHanzi = [];
+        foreach ($existing as $detail) {
+            $key = $normalize($detail->name_chu_han);
+            if ($key !== '' && !isset($byHanzi[$key])) $byHanzi[$key] = $detail->id;
+        }
+        $created = 0;
+        $updated = 0;
+        DB::transaction(function () use ($validated, $normalize, &$byHanzi, &$created, &$updated) {
+            foreach ($validated['entries'] as $entry) {
+                $hanzi = trim($entry['name_chu_han']);
+                $reading = trim((string) ($entry['name_quan_hoa'] ?? ''));
+                if ($hanzi === '') continue;
+                if ($reading !== '') {
+                    $firstCharacter = mb_substr($reading, 0, 1, 'UTF-8');
+                    $reading = mb_strtoupper($firstCharacter, 'UTF-8') . mb_substr($reading, 1, null, 'UTF-8');
+                }
+                $key = $normalize($hanzi);
+                if (isset($byHanzi[$key])) {
+                    ProductDetailModel::whereKey($byHanzi[$key])->update(['name_quan_hoa' => $reading === '' ? null : $reading]);
+                    $updated++;
+                    continue;
+                }
+                $detail = ProductDetailModel::create([
+                    'id' => (string) Str::uuid(), 'product_id' => $validated['product_id'],
+                    'sort_order' => (int) ProductDetailModel::where('product_id', $validated['product_id'])->max('sort_order') + 1,
+                    'occurrence_count' => 0, 'name_chu_han' => $hanzi,
+                    'name_han_viet' => null, 'name_quan_hoa' => $reading === '' ? null : $reading,
+                    'created_at' => now(),
+                ]);
+                $byHanzi[$key] = $detail->id;
+                $created++;
+            }
+        });
+        return response()->json(['success' => true, 'created' => $created, 'updated' => $updated]);
+    }
+
     public function form(Request $request)
     {
         $product = ProductModel::findOrFail($request->input('product_id'));
@@ -228,7 +296,7 @@ class ProductDetailController extends Controller
             'code' => ['nullable', 'string', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:1'],
             'name_chu_han' => ['nullable', 'string', 'max:255'],
-            'name_han_viet' => ['required', 'string', 'max:255'],
+            'name_han_viet' => ['nullable', 'string', 'max:255'],
             'name_quan_hoa' => ['nullable', 'string', 'max:255'],
             'decision' => ['nullable', 'string'],
             'image' => ['nullable', 'image', 'max:5120'],

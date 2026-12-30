@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use DB;
 use str;
+use Modules\System\Dashboard\Product\Models\ProductDetailModel;
 
 /**
  * Phân quyền người dùng 
@@ -116,6 +117,25 @@ class ProductController extends Controller
         $data = $this->ProductService->editBlog($input);
         $data['category'] = $category;
         return view('dashboard.product.edit',compact('data'));
+    }
+
+    public function editQuanHoa(Request $request)
+    {
+        $productId = $request->input('id');
+        $product = $this->ProductService->where('id', $productId)->firstOrFail();
+        $category = $this->categoryService->where('cate', 'DM_SACH')->orderBy('order')->get()->toArray();
+        $data = $this->ProductService->editBlog(['chk_item_id' => $productId]);
+        $data['category'] = $category;
+        $data['reading_mode'] = 'quan_hoa';
+        $data['quan_hoa_map'] = [];
+        $details = ProductDetailModel::query()->whereNotNull('name_chu_han')->where('name_chu_han', '!=', '')
+            ->whereNotNull('name_quan_hoa')->where('name_quan_hoa', '!=', '')
+            ->orderBy('created_at')->get(['name_chu_han', 'name_quan_hoa']);
+        foreach ($details as $detail) {
+            $key = mb_strtolower(preg_replace('/\\s+/u', '', trim($detail->name_chu_han)), 'UTF-8');
+            if ($key !== '' && !isset($data['quan_hoa_map'][$key])) $data['quan_hoa_map'][$key] = $detail->name_quan_hoa;
+        }
+        return view('dashboard.product.edit', compact('data'));
     }
 
      /**

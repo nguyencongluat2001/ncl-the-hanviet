@@ -1,18 +1,24 @@
 <div class="modal-dialog modal-xl product-edit-dialog">
     <div class="modal-content card">
         <div class="modal-header">
-            <h5 class="modal-title">Cập nhật bài viết</h5>
+            <h5 class="modal-title">{{ ($data['reading_mode'] ?? '') === 'quan_hoa' ? 'Cập nhật Quan Hỏa' : 'Cập nhật bài viết' }}</h5>
             <span type="button" class="btn btn-sm" data-bs-dismiss="modal" style="background: #f1f2f2;">
                 X
             </span>
         </div>
         <div class="card-body">
             <form id="frmAdd" role="form" action="" method="POST" enctype="multipart/form-data"
+                data-reading-mode="{{ $data['reading_mode'] ?? 'han_viet' }}"
+                data-quan-hoa-save-url="{{ url('/system/product/words/quan-hoa/save') }}"
+                data-quan-hoa-suggestions-url="{{ url('/system/product/words/quan-hoa/suggestions') }}"
                 data-word-sync-url="{{ url('/system/product/words/sync') }}"
                 data-word-lookup-url="{{ url('/system/product/words/lookup') }}"
                 data-word-suggestions-url="{{ url('/system/product/words/suggestions') }}">
                 <input type="hidden" name="_token" id="_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="id" id="id" value="{{!empty($data['id'])?$data['id']:''}}">
+                @if(($data['reading_mode'] ?? '') === 'quan_hoa')
+                    <textarea id="quanHoaValueMap" hidden>{{ json_encode($data['quan_hoa_map'] ?? [], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) }}</textarea>
+                @endif
                 <div class="row product-edit-layout">
                     <div class="col-md-3 product-image-column">
                         <div class="product-image-panel">
@@ -36,14 +42,16 @@
                     </div>
                     <div class="col-md-9 product-info-column">
                     <div class="product-edit-actions-top">
-                        <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Syn từ mới</button>
-                        <button id="btn_fill_hanzi" class="btn btn-primary btn-sm" type="button" style="background: #2e4aff;color: #ffffff;" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button>
+                        @if(($data['reading_mode'] ?? '') !== 'quan_hoa')
+                            <button id="btn_sync_dictionary" class="btn btn-success btn-sm" style="background: #3f9635;color: #ffffff;" type="button" onclick="syncProductDictionaryWords()">Syn từ mới</button>
+                            <button id="btn_fill_hanzi" class="btn btn-primary btn-sm" type="button" style="background: #2e4aff;color: #ffffff;" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button>
+                        @endif
                         <button id="btn_export_product_word" class="btn btn-outline-primary btn-sm" type="button" onclick="exportProductWordDocument()">Xuất Word</button>
                         <div class="hanzi-copy-actions">
                             <select id="hanzi_copy_type" class="form-control form-control-sm" aria-label="Chọn loại chữ để sao chép">
                                 <option value="hanzi">Chữ Hán</option>
-                                <option value="hanviet">Hán Việt</option>
-                                <option value="both">Chữ Hán + Hán Việt</option>
+                                <option value="hanviet">{{ ($data['reading_mode'] ?? '') === 'quan_hoa' ? 'Quan Hỏa' : 'Hán Việt' }}</option>
+                                <option value="both">Chữ Hán + {{ ($data['reading_mode'] ?? '') === 'quan_hoa' ? 'Quan Hỏa' : 'Hán Việt' }}</option>
                             </select>
                             <select id="hanzi_copy_column" class="form-control form-control-sm" aria-label="Chọn cột để sao chép">
                                 <option value="all">Tất cả cột</option>
@@ -112,7 +120,7 @@
                     <div class="modal-footer product-edit-footer">
                         <!-- <button id="btn_sync_dictionary" class="btn btn-outline-success btn-sm" type="button" onclick="syncProductDictionaryWords()">Đồng bộ</button>
                         <button id="btn_fill_hanzi" class="btn btn-outline-primary btn-sm" type="button" onclick="fillHanziFromDictionary()">Lấy dữ liệu</button> -->
-                        <button id='btn_create' class="btn btn-primary btn-sm" type="button">Cập nhật</button>
+                        <button id='btn_create' class="btn btn-primary btn-sm" type="button">{{ ($data['reading_mode'] ?? '') === 'quan_hoa' ? 'Lưu Quan Hỏa' : 'Cập nhật' }}</button>
                         <button type="button" class="btn btn-default btn-sm" data-bs-dismiss="modal" style="background: #f1f2f2;">Đóng</button>
                     </div>
             </form>

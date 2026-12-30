@@ -27,9 +27,9 @@
                     <thead>
                         <tr>
                             <th class="text-center word-order-column"><span class="word-desktop-heading">STT</span><span class="word-mobile-heading">STT</span></th>
-                            <th class="text-center"><span class="word-desktop-heading">Hán Việt</span><span class="word-mobile-heading">Hán Việt</span></th>
                             <th class="text-center"><span class="word-desktop-heading">Chữ Hán</span><span class="word-mobile-heading">Chữ Hán</span></th>
-                            <th class="text-center"><span class="word-desktop-heading">Quan hỏa</span><span class="word-mobile-heading">Quan hỏa</span></th>
+                            <th class="text-center"><span class="word-desktop-heading">Hán Việt</span><span class="word-mobile-heading">Hán Việt</span></th>
+                            <th class="text-center"><span class="word-desktop-heading">Quan Hỏa</span><span class="word-mobile-heading">Quan Hỏa</span></th>
                             <th class="text-center word-occurrence-column"><span class="word-desktop-heading">Lượt xuất hiện</span><span class="word-mobile-heading">Lượt</span></th>
                             <th class="text-center word-actions-column"><span class="word-desktop-heading">Thao tác</span><span class="word-mobile-heading">#</span></th>
                         </tr>
@@ -39,8 +39,8 @@
                             <tr class="word-data-row">
                                 <td class="text-center word-order-cell" data-label="STT">{{ $detail->sort_order }}</td>
                                 <td class="text-center word-hanzi-cell word-copyable" data-label="Chữ Hán" style="font-size:35px; line-height:1.25;">{{ $detail->name_chu_han }}</td>
-                                <td class="text-center word-language-cell word-copyable" data-label="Quan hỏa">{{ $detail->name_quan_hoa }}</td>
                                 <td class="text-center word-language-cell word-copyable" data-label="Hán Việt">{{ $detail->name_han_viet }}</td>
+                                <td class="text-center word-language-cell word-copyable" data-label="Quan Hỏa">{{ $detail->name_quan_hoa }}</td>
                                 <td class="text-center word-occurrence-cell" data-label="Lượt xuất hiện">{{ number_format($detail->occurrence_count) }}</td>
                                 <td class="text-center word-actions-cell" data-label="Thao tác">
                                     <button type="button" class="word-icon-action" onclick="JS_Product.wordForm('{{ $product->id }}', '{{ $detail->id }}')" title="Sửa" aria-label="Sửa"><i class="far fa-edit"></i></button>

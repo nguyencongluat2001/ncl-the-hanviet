@@ -37,6 +37,9 @@ use Modules\System\Dashboard\Blog\Models\BlogImagesModel;
                         <button onclick="JS_Product.wordsList('{{ $data['id'] }}')" class="btn btn-light product-row-action" type="button" title="Quản lý chữ của sản phẩm">
                             <i style="color:#344767" class="far fa-list-alt"></i>
                         </button>
+                        <button onclick="JS_Product.editQuanHoa('{{ $data['id'] }}')" class="btn btn-light product-row-action" type="button" title="Sửa Quan Hỏa" aria-label="Sửa Quan Hỏa">
+                            <i style="color:#344767" class="fas fa-language"></i>
+                        </button>
                          <button onclick="JS_Product.previewProductImage(this)" data-image="{{ asset('file-image-client/product/' . ($data['image'] ?? '')) }}" data-title="{{ $data['name'] }}" class="btn btn-light product-row-action" type="button" title="Xem ảnh sản phẩm" aria-label="Xem ảnh sản phẩm">
                               <i style="" class="far fa-eye"></i>
                         </button>

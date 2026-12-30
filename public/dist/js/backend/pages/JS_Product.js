@@ -123,9 +123,13 @@ JS_Product.prototype.loadIndex = function () {
 }
 JS_Product.prototype.loadevent = function (oForm) {
     var myClass = this;
-    $('form#frmAdd').find('#btn_create').click(function () {
+    $('form#frmAdd').find('#btn_create').off('click.productSave').on('click.productSave', function () {
+        if (this.form && this.form.dataset.readingMode === 'quan_hoa') {
+            if (window.saveProductQuanHoaTable) window.saveProductQuanHoaTable();
+            return;
+        }
         myClass.store('form#frmAdd');
-    })
+    });
     $('form#frmAdd').find('#btn_changePass').click(function () {
         myClass.changePass('form#frmAdd');
     })
@@ -328,6 +332,22 @@ JS_Product.prototype.editOne = function (oForm, productId) {
     if (this.selectProductRow(productId)) {
         this.edit(oForm);
     }
+};
+
+JS_Product.prototype.editQuanHoa = function (productId) {
+    var myClass = this;
+    $.ajax({
+        url: this.urlPath + '/editQuanHoa',
+        type: 'POST',
+        data: { _token: $('#_token').val(), id: productId },
+        success: function (html) {
+            $('#editmodal').html(html).modal('show');
+            myClass.loadevent('form#frmAdd');
+        },
+        error: function () {
+            Swal.fire('Lỗi', 'Không mở được màn hình sửa Quan Hỏa.', 'error');
+        }
+    });
 };
 
 JS_Product.prototype.deleteOne = function (oForm, productId) {

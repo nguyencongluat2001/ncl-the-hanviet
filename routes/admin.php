@@ -38,6 +38,8 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
             Route::post('/practice/submit', [PracticeController::class, 'submit'])->name('practice.submit');
             Route::post('/practice/reset', [PracticeController::class, 'resetAll'])->name('practice.reset');
             Route::get('/urlsearch/index', [ProductDetailSearchController::class, 'index']);
+            Route::get('/quanhoa/index', [ProductDetailSearchController::class, 'quanHoaIndex'])->name('quanhoa.index');
+            Route::post('/quanhoa/update', [ProductDetailSearchController::class, 'updateQuanHoa']);
             Route::get('/userInfo/changePass', [UserController::class,'changePass'])->name('changePass');
             Route::post('/userInfo/updatePass', [UserController::class,'updatePass'])->name('updatePass');
     
@@ -67,13 +69,16 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
                 Route::get('/index', [ProductController::class, 'index']);
                 Route::get('/loadList',[ProductController::class,'loadList']);
                 Route::post('/edit', [ProductController::class,'edit']);
+                Route::post('/editQuanHoa', [ProductController::class, 'editQuanHoa']);
                 Route::post('/createForm', [ProductController::class,'createForm']);
                 Route::post('/create', [ProductController::class,'create']);
                 Route::post('/delete', [ProductController::class,'delete']);
                 Route::get('/words', [ProductDetailController::class, 'index']);
                 Route::get('/words/suggestions', [ProductDetailController::class, 'suggestions']);
                 Route::get('/words/lookup', [ProductDetailController::class, 'lookupByHanViet']);
+                Route::get('/words/quan-hoa/suggestions', [ProductDetailController::class, 'suggestionsByHanzi']);
                 Route::post('/words/sync', [ProductDetailController::class, 'syncFromProductTable']);
+                Route::post('/words/quan-hoa/save', [ProductDetailController::class, 'saveQuanHoaFromProductTable']);
                 Route::post('/words/form', [ProductDetailController::class, 'form']);
                 Route::post('/words/save', [ProductDetailController::class, 'save']);
                 Route::post('/words/delete', [ProductDetailController::class, 'delete']);

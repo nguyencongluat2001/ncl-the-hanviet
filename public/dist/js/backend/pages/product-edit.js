@@ -264,6 +264,58 @@ function readURL(input) {
         });
     };
 
+    window.saveProductQuanHoaTable = function() {
+        var form = document.getElementById('frmAdd');
+        var editor = CKEDITOR.instances.decision;
+        if (!form || !editor) return;
+        var doc = new DOMParser().parseFromString(editor.getData(), 'text/html');
+        var table = Array.prototype.find.call(doc.querySelectorAll('table'), function(candidate) {
+            if (!candidate.rows.length) return false;
+            for (var i = 0; i + 1 < candidate.rows[0].cells.length; i += 2) {
+                var left = candidate.rows[0].cells[i].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                var right = candidate.rows[0].cells[i + 1].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                if (left === 'chữ hán' && right === 'quan hỏa') return true;
+            }
+            return false;
+        });
+        if (!table) {
+            Swal.fire('Không tìm thấy bảng', 'Bảng cần có các cột Chữ Hán và Quan Hỏa.', 'warning');
+            return;
+        }
+        var pairs = [];
+        for (var column = 0; column + 1 < table.rows[0].cells.length; column += 2) {
+            var left = table.rows[0].cells[column].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+            var right = table.rows[0].cells[column + 1].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+            if (left === 'chữ hán' && right === 'quan hỏa') pairs.push(column);
+        }
+        var entries = [];
+        Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+            pairs.forEach(function(column) {
+                if (!row.cells[column] || !row.cells[column + 1]) return;
+                var hanzi = row.cells[column].textContent.trim().replace(/\s+/g, '');
+                if (!hanzi) return;
+                entries.push({ name_chu_han: hanzi, name_quan_hoa: row.cells[column + 1].textContent.trim().replace(/\s+/g, ' ') });
+            });
+        });
+        if (!entries.length) {
+            Swal.fire('Không có chữ Hán', 'Bảng hiện chưa có chữ Hán để lưu Quan Hỏa.', 'info');
+            return;
+        }
+        var button = document.getElementById('btn_create');
+        button.disabled = true;
+        fetch(form.dataset.quanHoaSaveUrl, {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.getElementById('_token').value },
+            body: JSON.stringify({ product_id: document.getElementById('id').value, entries: entries })
+        }).then(function(response) {
+            return response.json().then(function(data) { if (!response.ok) throw new Error(data.message || 'Không lưu được Quan Hỏa.'); return data; });
+        }).then(function(result) {
+            Swal.fire('Đã lưu Quan Hỏa', 'Đã cập nhật ' + result.updated + ' chữ và thêm ' + result.created + ' chữ mới.', 'success');
+        }).catch(function(error) {
+            Swal.fire('Lỗi lưu Quan Hỏa', error.message || 'Không kết nối được máy chủ.', 'error');
+        }).finally(function() { button.disabled = false; });
+    };
+
     window.exportProductWordDocument = function() {
         var editor = CKEDITOR.instances.decision;
         var sourceHtml = editor && editor.getData();
@@ -508,6 +560,33 @@ function readURL(input) {
             instanceReady: function(event) {
                 var editor = event.editor;
                 var body = editor.document.getBody();
+                if (document.getElementById('frmAdd').dataset.readingMode === 'quan_hoa') {
+                    var mapNode = document.getElementById('quanHoaValueMap');
+                    var valueMap = {};
+                    try { valueMap = JSON.parse(mapNode ? mapNode.value : '{}') || {}; } catch (error) { valueMap = {}; }
+                    var editorDoc = editor.document.$;
+                    Array.prototype.forEach.call(editorDoc.querySelectorAll('table'), function(table) {
+                        if (!table.rows.length) return;
+                        var pairs = [];
+                        for (var column = 0; column + 1 < table.rows[0].cells.length; column += 2) {
+                            var hanziHeading = table.rows[0].cells[column].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                            var readingHeading = table.rows[0].cells[column + 1].textContent.trim().replace(/^\d+\s*/, '').toLocaleLowerCase();
+                            if (hanziHeading === 'chữ hán' && readingHeading === 'hán việt') {
+                                pairs.push(column);
+                                table.rows[0].cells[column + 1].textContent = table.rows[0].cells[column + 1].textContent.replace(/hán\s*việt/ig, 'Quan Hỏa');
+                            }
+                        }
+                        if (!pairs.length) return;
+                        Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+                            pairs.forEach(function(column) {
+                                if (!row.cells[column] || !row.cells[column + 1]) return;
+                                var key = row.cells[column].textContent.trim().replace(/\s+/g, '').toLocaleLowerCase();
+                                row.cells[column + 1].textContent = valueMap[key] || '';
+                            });
+                        });
+                    });
+                    editor.fire('change');
+                }
                 editor.document.appendStyleText('html { width: 100% !important; overflow-x: hidden !important; } body { box-sizing: border-box; width: 100% !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior-x: contain; } table { margin: 0 !important; border-collapse: collapse; } table td, table th { border: 1px solid #555 !important; } table th { white-space: nowrap; text-align: center; } @media screen and (max-width: 767px) { body { font-size: 16px !important; -webkit-text-size-adjust: 100%; } table { width: 518px !important; min-width: 518px !important; max-width: none !important; table-layout: fixed !important; } table td, table th { min-width: 37px; } table td { padding-top: 0 !important; padding-bottom: 0 !important; } table td p { margin-top: 0 !important; margin-bottom: 0 !important; } }');
                 editor.document.appendStyleText('@media print { @page { size: A4 portrait; margin: 5mm; } html, body { width: 100% !important; height: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; } table { width: 100% !important; height: auto !important; min-width: 0 !important; max-width: 100% !important; table-layout: fixed !important; border: 0 !important; page-break-inside: avoid !important; break-inside: avoid !important; } thead { display: none !important; } tbody tr { height: var(--print-row-height, 14mm) !important; page-break-inside: avoid !important; break-inside: avoid !important; } table th, table td { border: 0 !important; } th { height: auto !important; padding: 2px 1px !important; font-size: 9px !important; line-height: 1.15 !important; vertical-align: middle !important; } td { height: auto !important; min-width: 0 !important; padding: 2px 1px !important; font-size: 10px !important; line-height: 1.2 !important; vertical-align: middle !important; } td:nth-child(odd) { font-size: 35px !important; } td p { margin: 0 !important; padding: 0 !important; line-height: 1.2 !important; } .hanviet-word-suggestions { display: none !important; } }');
 
@@ -618,7 +697,9 @@ function readURL(input) {
                     }
                     var unique = {};
                     matches = matches.filter(function(item) {
-                        var key = (item.name_chu_han || '').replace(/\s+/g, '');
+                        var key = searchField === 'name_quan_hoa'
+                            ? (item.name_quan_hoa || '').toLocaleLowerCase()
+                            : (item.name_chu_han || '').replace(/\s+/g, '');
                         if (!key || unique[key]) return false;
                         unique[key] = true;
                         return true;
@@ -636,13 +717,21 @@ function readURL(input) {
                         option.type = 'button';
                         option.style.cssText = 'display:block;width:100%;padding:9px 12px;border:0;border-radius:5px;background:#fff;text-align:left;cursor:pointer;color:#172033;font-size:28px;line-height:1.25';
                         var hanziOnly = searchField === 'name_han_viet';
-                        option.textContent = hanziOnly ? (item.name_chu_han || '') : [item.name_chu_han, item.name_han_viet, item.name_quan_hoa].filter(Boolean).join(' · ');
+                        option.textContent = searchField === 'name_quan_hoa'
+                            ? (item.name_quan_hoa || '')
+                            : (hanziOnly ? (item.name_chu_han || '') : [item.name_chu_han, item.name_han_viet, item.name_quan_hoa].filter(Boolean).join(' · '));
                         option.addEventListener('mouseenter', function() { option.style.background = '#f1f5f9'; });
                         option.addEventListener('mouseleave', function() { option.style.background = '#fff'; });
                         function selectSuggestion(clickEvent) {
                             if (clickEvent) clickEvent.preventDefault();
                             if (hanziOnly) {
                                 cell.textContent = item.name_chu_han || '';
+                                hideWordSuggestions();
+                                editor.fire('change');
+                                return;
+                            }
+                            if (searchField === 'name_quan_hoa') {
+                                cell.textContent = item.name_quan_hoa || '';
                                 hideWordSuggestions();
                                 editor.fire('change');
                                 return;
@@ -679,6 +768,32 @@ function readURL(input) {
                 function requestSuggestionsForCell(target) {
                     if (window.__hanvietSuggestionState !== suggestionState) return;
                     var cell = target && target.closest ? target.closest('td') : null;
+                    var readingMode = document.getElementById('frmAdd').dataset.readingMode;
+                    if (readingMode === 'quan_hoa') {
+                        if (!cell || cell.cellIndex % 2 !== 1 || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return;
+                        var hanzi = cell.parentElement.cells[cell.cellIndex - 1];
+                        var hanziText = hanzi && hanzi.textContent.trim().replace(/\s+/g, '');
+                        if (!hanziText) return;
+                        var requestId = ++suggestionState.requestId;
+                        var requestKey = hanziText.toLocaleLowerCase();
+                        function displayQuanHoaSuggestions(items) {
+                            if (window.__hanvietSuggestionState !== suggestionState || requestId !== suggestionState.requestId || !cell.isConnected) return;
+                            showWordSuggestions(cell, cell.cellIndex, hanziText, 'name_quan_hoa', items);
+                        }
+                        if (Object.prototype.hasOwnProperty.call(globalSuggestionCache, 'quanhoa:' + requestKey)) {
+                            displayQuanHoaSuggestions(globalSuggestionCache['quanhoa:' + requestKey]);
+                        } else {
+                            var suggestionUrl = document.getElementById('frmAdd').dataset.quanHoaSuggestionsUrl;
+                            fetch(suggestionUrl + '?hanzi=' + encodeURIComponent(hanziText), { credentials: 'same-origin' })
+                                .then(function(response) { return response.ok ? response.json() : []; })
+                                .then(function(items) {
+                                    globalSuggestionCache['quanhoa:' + requestKey] = Array.isArray(items) ? items : [];
+                                    displayQuanHoaSuggestions(globalSuggestionCache['quanhoa:' + requestKey]);
+                                })
+                                .catch(function() { globalSuggestionCache['quanhoa:' + requestKey] = []; displayQuanHoaSuggestions([]); });
+                        }
+                        return;
+                    }
                     // Keep the popup open while the pointer leaves the iframe cell
                     // and travels to the popup in the parent document.
                     if (!cell || cell.cellIndex % 2 !== 0 || !cell.parentElement || !cell.parentElement.parentElement || cell.parentElement.parentElement.tagName.toLowerCase() !== 'tbody') return;
@@ -713,7 +828,8 @@ function readURL(input) {
                 editor.document.on('click', function(clickEvent) {
                     var target = clickEvent.data && clickEvent.data.$.target;
                     var cell = target && target.closest ? target.closest('td') : null;
-                    if (cell && cell.cellIndex % 2 === 0) requestSuggestionsForCell(target);
+                    var readingMode = document.getElementById('frmAdd').dataset.readingMode;
+                    if (cell && ((readingMode === 'quan_hoa' && cell.cellIndex % 2 === 1) || (readingMode !== 'quan_hoa' && cell.cellIndex % 2 === 0))) requestSuggestionsForCell(target);
                     else hideWordSuggestions();
                 });
                 editor.on('destroy', function() {
